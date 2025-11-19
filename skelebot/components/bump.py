@@ -40,14 +40,29 @@ class Bump(Component):
         Executes when the bump command is provided and bumps either the major, minor, or patch
         version of the project depending on which was provided in the command
         """
-
-        oldVersion = config.version
-        version = args.version
-        mmp = oldVersion.split(".")
-        mmp[0] = str(int(mmp[0])+1) if version == MAJOR else mmp[0]
-        mmp[1] = str(int(mmp[1])+1) if version == MINOR else (mmp[1] if version == PATCH else "0")
-        mmp[2] = str(int(mmp[2])+1) if version == PATCH else "0"
-        version = ".".join(mmp)
-        yaml.saveVersion(version)
-
-        print("Bumped " + version + " version. v" + oldVersion + " -> v" + version)
+        if not hasattr(config, 'version'):
+            raise ValueError("Project version not found in config")
+    
+        try:
+            major, minor, patch = map(int, config.version.split('.'))
+        except ValueError:
+            raise ValueError("Invalid version format. Expected semantic version (e.g. 1.0.0)")
+    
+        if args.version == MAJOR:
+            major += 1
+            minor = 0
+            patch = 0
+        elif args.version == MINOR:
+            minor += 1
+            patch = 0
+        elif args.version == PATCH:
+            patch += 1
+    
+        new_version = f"{major}.{minor}.{patch}"
+        config.version = new_version
+    
+        # Save the updated config
+        yaml.saveConfig(config)
+    
+        print(f"Version bumped to {new_version}")
+        return config
