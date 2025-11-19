@@ -21,13 +21,14 @@ def execute(cmd, err_msg="Docker Command Failed", verbose=False):
 
 def login(host=None, docker_host=None, verbose=False):
     """Login to the given Docker Host"""
-
-    host = host if host is not None else ""
-    loginCMD = DockerCommandBuilder(host=docker_host).login(host)
-
-    status = execute(loginCMD, err_msg="Docker Login Failed", verbose=verbose)
-
-    return status
+    """TODO: Implement this function"""
+    if host is None:
+        raise ValueError("Host must be specified for Docker login")
+    
+    docker_host_part = " -H {}".format(docker_host) if docker_host is not None else ""
+    login_cmd = "docker{} login {}".format(docker_host_part, host)
+    
+    return execute(login_cmd, err_msg="Docker login failed", verbose=verbose)
 
 def loginAWS(host=None, region=None, profile=None, docker_host=None, verbose=False):
     """Login to AWS with ~/.aws credentials to access an ECR host"""

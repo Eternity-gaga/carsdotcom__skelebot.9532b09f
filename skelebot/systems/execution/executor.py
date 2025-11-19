@@ -67,23 +67,6 @@ def executeJob(config, args, job):
     host = config.getHost(job=job, args=args)
 
     is_native = args.native_global
-    if (job.native == "always"):
-        is_native = True
-    elif (job.native == "never"):
-        is_native = False
-
-    if (is_native):
-        if args.verbose_global:
-            print(INFO.format(command))
-        status = call(command, shell=True)
-    else:
-        if (not args.skip_build_global):
-            buildDocker(config, host=host, verbose=args.verbose_global)
-        ports = sorted(list(set(config.ports + job.ports)))
-        status = runDocker(
-            config, command, job.mode, ports, job.mappings, job.name, host=host,
-            verbose=args.verbose_global
-        )
     return(status)
 
 def executeComponent(config, args):
