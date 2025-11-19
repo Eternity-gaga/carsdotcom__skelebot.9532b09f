@@ -102,14 +102,10 @@ class Config(SkeleYaml):
         Extends the parent function in order to logic for handling the conversion of
         components since the Class structure and yaml sctructures do not match
         """
-
-        components_dict = {}
         for component in self.components:
             component_dict = component.toDict()
             if component_dict != {}:
                 components_dict[component.__class__.__name__.lower()] = component_dict
-
-        dct = super().toDict()
         dct["components"] = components_dict
         return dct
 
