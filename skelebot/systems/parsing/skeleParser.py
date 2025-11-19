@@ -147,11 +147,5 @@ class SkeleParser:
         """Construct the description text for the '--help' output"""
 
         description = "Skelebot Version: {version}".format(version=VERSION)
-        if (self.config.name is not None):
-            name = " ".join([word.capitalize() for word in self.config.name.split("-")])
-            description = self.config.description
-            version = self.config.version
-            description = DESCRIPTION.format(version=VERSION, project=name, desc=description,
-                                             pVersion=version, env=self.env)
 
         return description
