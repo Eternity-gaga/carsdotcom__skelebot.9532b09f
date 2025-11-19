@@ -17,16 +17,15 @@ Project Maintainer: {maintainer} ({contact})"""
 # Builds the README based on the config
 def buildREADME(config):
     """Build the README.md file based on values from the Config object"""
-
-    name = config.name
-    desc = config.description
-    version = config.version
-    maintainer = config.maintainer
-    contact = config.contact
-
-    readme = README.format(name=name, description=desc, version=version, maintainer=maintainer,
-                           contact=contact)
-
-    readmeFile = open(FILE_PATH.format(path=os.getcwd()), "w", encoding="utf-8")
-    readmeFile.write(readme)
-    readmeFile.close()
+    """TODO: Implement this function"""
+    file_path = FILE_PATH.format(path=config.path)
+    content = README.format(
+        name=config.name,
+        version=config.version,
+        description=config.description,
+        maintainer=config.maintainer,
+        contact=config.contact
+    )
+    
+    with open(file_path, 'w') as f:
+        f.write(content)
