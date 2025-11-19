@@ -34,18 +34,22 @@ class Environments(Component):
         Executed when the envs command is provided it reads the skelebot files from the local
         project to determine the list of available environments.
         """
-
-        envs = ["[default]"]
-
-        # Read envs from disk
-        for fl in os.listdir():
-            if re.match("skelebot-\\w+[.]yaml", fl):
-                fl = fl.split("-")[1]
-                fl = fl.split(".")[0]
-                envs.append(fl)
-
-        # Print the list of envs
-        for env in envs:
-            print(env)
-
-        return 0
+        env_files = []
+        env_pattern = re.compile(r'^skelebot(?:\.([^.]+))?\.env$')
+    
+        # Scan current directory for environment files
+        for filename in os.listdir('.'):
+            match = env_pattern.match(filename)
+            if match:
+                env_name = match.group(1) or 'default'
+                env_files.append(env_name)
+    
+        # Sort environments alphabetically
+        env_files.sort()
+    
+        # Print the list of available environments
+        print("Available environments:")
+        for env in env_files:
+            print("- {}".format(env))
+    
+        return env_files
