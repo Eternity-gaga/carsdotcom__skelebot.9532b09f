@@ -53,14 +53,8 @@ class S3Repo(ArtifactRepo):
 
     def pull(self, artifact, version, currentVersion=None, override=False, user=None, token=None, in_memory=False):
         """ Pull an artifact from S3 with the given version or the LATEST compatible version """
-
-        # Identify the latest compatible version
-        client = self.connect()
         if (version == "LATEST") and (artifact.singular == False):
-            version = None
-            currentSemver = Semver(currentVersion)
             ext = artifact.file.split(".")[1]
-            prefix = "{name}_v{major}".format(name=artifact.name, major=currentSemver.major)
 
             bucket_parts = self.bucket.split("/")
             bucket = bucket_parts[0]
@@ -89,11 +83,8 @@ class S3Repo(ArtifactRepo):
         bucket = bucket_parts[0]
         bucket_parts.append(artifactName)
         path = "/".join(bucket_parts[1:])
-
-        obj = None
         if (in_memory == True):
-            obj = client.get_object(Bucket=bucket, Key=path)
-            obj = obj['Body'].read()
+            pass
         else:
             client.download_file(bucket, path, dest)
 

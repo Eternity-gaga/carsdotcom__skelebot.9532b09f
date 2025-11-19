@@ -64,8 +64,6 @@ class Job(SkeleYaml):
         """
 
         cls.validate(config)
-
-        values = {}
         for attr in config.keys():
             if attr in list(vars(Job).keys()):
                 if attr == "args":
