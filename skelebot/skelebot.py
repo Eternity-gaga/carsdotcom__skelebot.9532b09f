@@ -16,7 +16,6 @@ def main():
     try:
         env = get_env()
         config = yaml.loadConfig(env)
-        parser = skeleParser.SkeleParser(config, env)
         executor.execute(config, parser)
     except SchemaError as error:
         print(SCHEMA_ERROR.format(error))
