@@ -60,15 +60,15 @@ class Auth(SkeleYaml):
     def getCredentials(self, user=None, token=None):
         """Get authentication credentials either from user input or AWS."""
         if self.aws:
-            aws_creds = self.loadAwsCredentials()
-            user = aws_creds.get('user', None)
-            token = aws_creds.get('token', None)
-        else:
             # Obtain any missing credentials
             if (user is None) and (self.authType == "user_pass"):
                 user = self.getUsername()
             if (token is None):
                 token = self.getToken()
+        else:
+            aws_creds = self.loadAwsCredentials()
+            user = aws_creds.get('user', None)
+            token = aws_creds.get('token', None)
 
         creds = {}
         if self.authType == "user_pass":
