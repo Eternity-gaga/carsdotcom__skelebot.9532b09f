@@ -21,11 +21,8 @@ class Plugin(Component):
 
         Add parser for the plugin command that installs a plugin from a zip file on the hard drive
         """
-
-        helpMessage = "Install a plugin for skelebot from a local zip file"
-        parser = subparsers.add_parser("plugin", help=helpMessage)
-        parser.add_argument("plugin", help="The zip file of the skelebot plugin")
-        return subparsers
+        pluginParser = subparsers.add_parser("plugin", help="Install a plugin from a zip file")
+        pluginParser.add_argument("plugin", help="Path to the plugin zip file")
 
     def execute(self, config, args, host=None):
         """
