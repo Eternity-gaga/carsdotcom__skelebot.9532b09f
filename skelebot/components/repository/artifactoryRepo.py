@@ -18,23 +18,24 @@ class Auth(SkeleYaml):
 
     Provides the fields necessary for authenticating with Artifactory.
     """
-
-    schema = Schema({
-        Optional('authType'): And(str, Or(*AUTH_TYPES), error="Artifactory Auth 'authType' must be one of: " + ', '.join(AUTH_TYPES)),
-        Optional('aws'): And(bool, error="Artifactory Auth 'aws' must be a Boolean"),
-        Optional('awsSecret'): And(str, error="Artifactory Auth 'awsSecret' must be a String"),
-        Optional('awsProfile'): And(str, error="Artifactory Auth 'awsProfile' must be a String"),
-        Optional('awsRegion'): And(str, error="Artifactory Auth 'awsRegion' must be a String"),
-    }, ignore_extra_keys=True)
-
+    schema = Schema({Optional('authType'): And(str, Or(*AUTH_TYPES), error=
+        "Artifactory Auth 'authType' must be one of: " + ', '.join(
+        AUTH_TYPES)), Optional('aws'): And(bool, error=
+        "Artifactory Auth 'aws' must be a Boolean"), Optional('awsSecret'):
+        And(str, error="Artifactory Auth 'awsSecret' must be a String"),
+        Optional('awsProfile'): And(str, error=
+        "Artifactory Auth 'awsProfile' must be a String"), Optional(
+        'awsRegion'): And(str, error=
+        "Artifactory Auth 'awsRegion' must be a String")},
+        ignore_extra_keys=True)
     authType = None
     aws = None
     awsSecret = None
     awsProfile = None
     awsRegion = None
 
-    def __init__(self, authType="user_pass", aws=False, awsSecret="Artifactory", awsProfile=None,
-                 awsRegion="us-east-1"):
+    def __init__(self, authType='user_pass', aws=False, awsSecret=
+        'Artifactory', awsProfile=None, awsRegion='us-east-1'):
         """Instantiate the Auth Class Object based on the provided parameters"""
         self.authType = authType
         self.aws = aws
@@ -44,41 +45,45 @@ class Auth(SkeleYaml):
 
     def loadAwsCredentials(self):
         """Load authentication credentials from AWS Secrets Manager."""
-        session = boto3.Session(profile_name=self.awsProfile)
-        client = session.client(service_name="secretsmanager", region_name=self.awsRegion)
-        return json.loads(client.get_secret_value(SecretId=self.awsSecret)["SecretString"])
+        session = boto3.Session(profile_name=self.awsProfile, region_name=self.awsRegion)
+        client = session.client('secretsmanager')
+        response = client.get_secret_value(SecretId=self.awsSecret)
+        secret = json.loads(response['SecretString'])
+        return secret
 
     def getUsername(self):
         """ Prompt for an Artifactory username """
-        return input("Please provide a valid Artifactory user: ")
+        return input("Artifactory Username: ")
 
     def getToken(self):
         """ Prompt for an Artifactory password/token/apikey """
-        cred = "password" if self.authType == "user_pass" else self.authType
-        return getpass(f"Please provide a valid Artifactory {cred}: ")
+        return getpass("Artifactory {}: ".format(
+            "Password" if self.authType == "user_pass" else 
+            "Token" if self.authType == "token" else 
+            "API Key"
+        ))
 
     def getCredentials(self, user=None, token=None):
         """Get authentication credentials either from user input or AWS."""
         if self.aws:
-            aws_creds = self.loadAwsCredentials()
-            user = aws_creds.get('user', None)
-            token = aws_creds.get('token', None)
+            creds = self.loadAwsCredentials()
+            return {
+                'username': creds.get('username'),
+                'password': creds.get('password'),
+                'token': creds.get('token'),
+                'apikey': creds.get('apikey')
+            }
         else:
-            # Obtain any missing credentials
-            if (user is None) and (self.authType == "user_pass"):
-                user = self.getUsername()
-            if (token is None):
-                token = self.getToken()
-
-        creds = {}
-        if self.authType == "user_pass":
-            creds = {"auth": (user, token)}
-        elif self.authType == "token":
-            creds = {"token": token}
-        elif self.authType == "apikey":
-            creds = {"apikey": token}
-
-        return creds
+            username = user if user else self.getUsername() if self.authType == "user_pass" else None
+            auth_token = token if token else self.getToken()
+            
+            if self.authType == "user_pass":
+                return {'username': username, 'password': auth_token}
+            elif self.authType == "token":
+                return {'token': auth_token}
+            elif self.authType == "apikey":
+                return {'apikey': auth_token}
+            return {}
 
 
 class ArtifactoryRepo(ArtifactRepo):
@@ -111,10 +116,11 @@ class ArtifactoryRepo(ArtifactRepo):
 
     def __init__(self, url, repo, path, auth=None):
         """ Initialize the values for an Artifactory connection and set the global config """
+        """TODO: Implement this function"""
         self.url = url
         self.repo = repo
         self.path = path
-        self.auth = auth or Auth()
+        self.auth = auth
 
     def requiresUsername(self):
         """Check if authentication requires username from user input."""
