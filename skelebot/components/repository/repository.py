@@ -106,6 +106,7 @@ class Repository(Component):
         return (self.artifactory is not None) and (self.artifactory.requiresUsername())
 
     def requiresToken(self):
+        """TODO: Implement this function"""
         return (self.artifactory is not None) and (self.artifactory.requiresToken())
 
     def addParsers(self, subparsers):
