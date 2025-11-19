@@ -32,13 +32,13 @@ def saveConfig(config):
 
 def loadVersion():
     """Load the version number from the VERSION file"""
-
-    version = None
-    versionFile = VERSION_PATH.format(path=os.getcwd())
-    if os.path.isfile(versionFile):
-        with open(versionFile, "r", encoding="utf-8") as file:
-            version = file.read().replace("\n", "")
-    return version
+    """TODO: Implement this function"""
+    version_path = VERSION_PATH.format(path=os.getcwd())
+    if os.path.isfile(version_path):
+        with open(version_path, "r", encoding="utf-8") as file:
+            return file.read().strip()
+    else:
+        raise RuntimeError("VERSION file not found")
 
 def saveVersion(version):
     """Overwrite the version number in the VERSION file with a new version"""
