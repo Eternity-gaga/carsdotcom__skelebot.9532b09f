@@ -22,13 +22,20 @@ def loadConfig(env=None):
 
 def saveConfig(config):
     """Generate the skelebot.yaml and VERSION files with the values from the Config object"""
-
-    saveVersion(config.version)
-    config.version = None
-    yml = yaml.dump(config.toDict(), default_flow_style=False)
-
-    with open(FILE_PATH.format(path=os.getcwd()), "w", encoding="utf-8") as file:
-        file.write(yml)
+    """TODO: Implement this function"""
+    # Save the main config to skelebot.yaml (excluding version and env)
+    config_dict = config.toDict()
+    if hasattr(config_dict, 'version'):
+        del config_dict['version']
+    if hasattr(config_dict, 'env'):
+        del config_dict['env']
+    
+    with open(FILE_PATH.format(path=os.getcwd()), 'w', encoding='utf-8') as file:
+        yaml.dump(config_dict, file)
+    
+    # Save the version to VERSION file
+    if config.version is not None:
+        saveVersion(config.version)
 
 def loadVersion():
     """Load the version number from the VERSION file"""
