@@ -68,15 +68,6 @@ class S3Repo(ArtifactRepo):
             path = "/".join(bucket_parts[1:])
             response = client.list_objects_v2(Bucket=bucket, Prefix=path)
 
-            # Iterate through all the artifacts int he bucket
-            for content in response["Contents"]:
-                artifactName = str(content["Key"]).split("/")[-1]
-                artifactSemver = Semver(artifactName.split("_v")[-1].split(ext)[0])
-
-                # Find the most recent backward compatible version AKA Latest Compatible Version (LCV)
-                if (currentSemver.isBackwardCompatible(artifactSemver)) and ((version is None) or (version < artifactSemver)):
-                    version = artifactSemver
-
             # Raise an error if no LCV is found
             if (version is None):
                 raise RuntimeError(self.ERROR_NOT_COMPATIBLE)
