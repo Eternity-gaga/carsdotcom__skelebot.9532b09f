@@ -156,7 +156,6 @@ class ArtifactoryRepo(ArtifactRepo):
         creds = self.auth.getCredentials(user=user, token=token)
 
         artifactName = artifact.getVersionedName(version, prefix=prefix)
-        url = ARTIFACT_PATH.format(url=self.url, repo=self.repo, path=self.path, file=artifactName)
         path = artifactory.ArtifactoryPath(url, **creds)
 
         # Error and exit if artifact already exists and we are not forcing an override
