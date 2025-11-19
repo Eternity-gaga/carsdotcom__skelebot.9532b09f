@@ -42,11 +42,6 @@ class S3Repo(ArtifactRepo):
 
         # If the object exists and we are not force pushing, raise an error
         client = self.connect()
-        if (not force):
-            response = client.list_objects_v2(Bucket=bucket, Prefix=path)
-            if ("Contents" in response.keys()):
-                print(response["Contents"][0]["Key"])
-                raise RuntimeError(self.ERROR_ALREADY_PUSHED)
 
         # Upload the artifact with the versioned name
         client.upload_file(artifact.file, bucket, path)
@@ -91,10 +86,5 @@ class S3Repo(ArtifactRepo):
         path = "/".join(bucket_parts[1:])
 
         obj = None
-        if (in_memory == True):
-            obj = client.get_object(Bucket=bucket, Key=path)
-            obj = obj['Body'].read()
-        else:
-            client.download_file(bucket, path, dest)
 
         return obj

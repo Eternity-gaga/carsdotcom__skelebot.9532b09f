@@ -69,7 +69,7 @@ class Scaffolder:
 
         # Prompt for basic project information
         print("Scaffolding Skelebot Project")
-        print("--:-" * 5, "-:--" * 5)
+        print("--:-" * 5, 5 * "-:--")
         name = promptUser("Enter a PROJECT NAME")
         description = promptUser("Enter a PROJECT DESCRIPTION")
         maintainer = promptUser("Enter a MAINTAINER NAME")
@@ -105,7 +105,7 @@ class Scaffolder:
                 components.append(component)
 
         # Confirm user input - allow them to back out before generating files
-        print("--:-" * 5, "-:--" * 5)
+        print(5 * "--:-", "-:--" * 5)
         print("Setting up the", name, "Skelebot project in the current directory")
         print("(", os.getcwd(), ")")
         if (not promptUser("Confirm Skelebot Setup", boolean=True)):
