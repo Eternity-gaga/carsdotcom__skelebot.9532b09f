@@ -103,6 +103,7 @@ class Repository(Component):
         self.artifactory = artifactory
 
     def requiresUsername(self):
+        """Determine if username authentication is required for the repository"""
         return (self.artifactory is not None) and (self.artifactory.requiresUsername())
 
     def requiresToken(self):
