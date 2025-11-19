@@ -45,11 +45,9 @@ class Job(SkeleYaml):
 
         self.name = name
         self.source = source
-        self.help = help
         self.mode = mode if mode is not None else "i"
         self.native = native if native is not None else "optional"
         self.host = host
-        self.args = args if args is not None else []
         self.params = params if params is not None else []
         self.ignores = ignores if ignores is not None else []
         self.mappings = mappings if mappings is not None else []
@@ -62,17 +60,21 @@ class Job(SkeleYaml):
         args and params needing to be loaded differently since they are lists of objects that need
         to be instantiated
         """
-
-        cls.validate(config)
-
-        values = {}
-        for attr in config.keys():
-            if attr in list(vars(Job).keys()):
-                if attr == "args":
-                    values[attr] = Arg.loadList(config[attr])
-                elif attr == "params":
-                    values[attr] = Param.loadList(config[attr])
-                else:
-                    values[attr] = config[attr]
-
-        return cls(**values)
+        config = cls.schema.validate(config)
+    
+        args = [Arg.load(arg) for arg in config.get('args', [])]
+        params = [Param.load(param) for param in config.get('params', [])]
+    
+        return cls(
+            name=config['name'],
+            source=config['source'],
+            mode=config.get('mode'),
+            native=config.get('native'),
+            host=config.get('host'),
+            help=config['help'],
+            args=args,
+            params=params,
+            ignores=config.get('ignores', []),
+            mappings=config.get('mappings', []),
+            ports=config.get('ports', [])
+        )
