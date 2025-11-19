@@ -144,10 +144,6 @@ class ArtifactoryRepo(ArtifactRepo):
                     if (currentSemver.isBackwardCompatible(artifactSemver)) and ((version is None) or (version < artifactSemver)):
                         version = artifactSemver # Identify the latest compatible version
 
-        # Raise an error if no compatible version is found
-        if (version is None):
-            raise RuntimeError(self.ERROR_NOT_COMPATIBLE)
-
         return version
 
     def push(self, artifact, version, force=False, user=None, token=None, prefix=None):
