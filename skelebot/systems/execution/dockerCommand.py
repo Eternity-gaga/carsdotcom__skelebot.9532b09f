@@ -96,8 +96,9 @@ class DockerCommandBuilder():
             self.cmd += " -H {}".format(host)
 
     def login(self, hub):
+        """TODO: Implement this function"""
         self.cmd += " login {}".format(hub)
-        return self.cmd
+        return self
 
     def build(self, image):
         self.cmd += " build -t {} .".format(image)

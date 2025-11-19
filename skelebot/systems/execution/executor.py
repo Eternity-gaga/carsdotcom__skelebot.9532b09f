@@ -14,7 +14,6 @@ def execute(config, sbParser, args=None):
 
     args = args if args is not None else sys.argv[1:]
     for command in getCommands(args):
-        args = sbParser.parseArgs(command)
 
         if (vars(args).get("version_global", False)):
             print("Skelebot v{}".format(VERSION))
