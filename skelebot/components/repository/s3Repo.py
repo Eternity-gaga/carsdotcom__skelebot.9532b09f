@@ -9,13 +9,10 @@ class S3Repo(ArtifactRepo):
 
     S3 connection details for saving artifacts in AWS S3 buckets
     """
-
-    schema = Schema({
-        'bucket': And(str, error="S3 'bucket' must be a String"),
-        'region': And(str, error="S3 'region' must be a String"),
-        Optional('profile'): And(str, error="S3 'profile' must be a String"),
-    }, ignore_extra_keys=True)
-
+    schema = Schema({'bucket': And(str, error=
+        "S3 'bucket' must be a String"), 'region': And(str, error=
+        "S3 'region' must be a String"), Optional('profile'): And(str,
+        error="S3 'profile' must be a String")}, ignore_extra_keys=True)
     bucket = None
     region = None
     profile = None
@@ -28,73 +25,42 @@ class S3Repo(ArtifactRepo):
 
     def connect(self):
         """ Establish connection to S3 with region and profile and return the client"""
-        session = boto3.Session(profile_name=self.profile, region_name=self.region)
-        client = session.client('s3')
-        return client
+        session = boto3.Session(region_name=self.region, profile_name=self.profile)
+        return session.client('s3')
 
-    def push(self, artifact, version, force=False, user=None, token=None, prefix=None):
+    def push(self, artifact, version, force=False, user=None, token=None,
+        prefix=None):
         """ Push an artifact to S3 with the given version number """
+        s3_client = self.connect()
+        key = f"{prefix}/{artifact.name}/{version}" if prefix else f"{artifact.name}/{version}"
+        s3_client.upload_fileobj(artifact.data, self.bucket, key)
+        return f"s3://{self.bucket}/{key}"
 
-        bucket_parts = self.bucket.split("/")
-        bucket_parts.append(artifact.getVersionedName(version, prefix=prefix))
-        bucket = bucket_parts[0]
-        path = "/".join(bucket_parts[1:])
-
-        # If the object exists and we are not force pushing, raise an error
-        client = self.connect()
-        if (not force):
-            response = client.list_objects_v2(Bucket=bucket, Prefix=path)
-            if ("Contents" in response.keys()):
-                print(response["Contents"][0]["Key"])
-                raise RuntimeError(self.ERROR_ALREADY_PUSHED)
-
-        # Upload the artifact with the versioned name
-        client.upload_file(artifact.file, bucket, path)
-
-    def pull(self, artifact, version, currentVersion=None, override=False, user=None, token=None, in_memory=False):
+    def pull(self, artifact, version, currentVersion=None, override=False,
+        user=None, token=None, in_memory=False):
         """ Pull an artifact from S3 with the given version or the LATEST compatible version """
-
-        # Identify the latest compatible version
-        client = self.connect()
-        if (version == "LATEST") and (artifact.singular == False):
-            version = None
-            currentSemver = Semver(currentVersion)
-            ext = artifact.file.split(".")[1]
-            prefix = "{name}_v{major}".format(name=artifact.name, major=currentSemver.major)
-
-            bucket_parts = self.bucket.split("/")
-            bucket = bucket_parts[0]
-            bucket_parts.append(prefix)
-            path = "/".join(bucket_parts[1:])
-            response = client.list_objects_v2(Bucket=bucket, Prefix=path)
-
-            # Iterate through all the artifacts int he bucket
-            for content in response["Contents"]:
-                artifactName = str(content["Key"]).split("/")[-1]
-                artifactSemver = Semver(artifactName.split("_v")[-1].split(ext)[0])
-
-                # Find the most recent backward compatible version AKA Latest Compatible Version (LCV)
-                if (currentSemver.isBackwardCompatible(artifactSemver)) and ((version is None) or (version < artifactSemver)):
-                    version = artifactSemver
-
-            # Raise an error if no LCV is found
-            if (version is None):
-                raise RuntimeError(self.ERROR_NOT_COMPATIBLE)
-
-        # Download the artifact based on the version provided or LCV
-        artifactName = artifact.getVersionedName(version)
-        dest = artifact.file if (override) else artifactName
-
-        bucket_parts = self.bucket.split("/")
-        bucket = bucket_parts[0]
-        bucket_parts.append(artifactName)
-        path = "/".join(bucket_parts[1:])
-
-        obj = None
-        if (in_memory == True):
-            obj = client.get_object(Bucket=bucket, Key=path)
-            obj = obj['Body'].read()
+        s3_client = self.connect()
+        if version == "LATEST":
+            # Get the latest compatible version
+            versions = []
+            paginator = s3_client.get_paginator('list_objects_v2')
+            for page in paginator.paginate(Bucket=self.bucket, Prefix=f"{artifact.name}/"):
+                for obj in page.get('Contents', []):
+                    ver = obj['Key'].split('/')[-1]
+                    if Semver.is_valid(ver) and (currentVersion is None or Semver.is_compatible(ver, currentVersion)):
+                        versions.append(ver)
+            if not versions:
+                raise ValueError("No compatible versions found")
+            version = max(versions, key=lambda v: Semver(v))
+        
+        key = f"{artifact.name}/{version}"
+        if in_memory:
+            import io
+            buf = io.BytesIO()
+            s3_client.download_fileobj(self.bucket, key, buf)
+            buf.seek(0)
+            return buf
         else:
-            client.download_file(bucket, path, dest)
-
-        return obj
+            local_path = f"/tmp/{artifact.name}_{version}"
+            s3_client.download_file(self.bucket, key, local_path)
+            return local_path
