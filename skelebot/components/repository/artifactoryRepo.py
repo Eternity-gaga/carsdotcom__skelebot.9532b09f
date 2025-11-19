@@ -12,7 +12,7 @@ from ...objects.semver import Semver
 ARTIFACT_PATH = "{url}/{repo}/{path}/{file}"
 AUTH_TYPES = {"user_pass", "token", "apikey"}
 
-class Auth(SkeleYaml):
+class Auth():
     """
     Artifactory Specific Authentication Details
 
@@ -50,7 +50,8 @@ class Auth(SkeleYaml):
 
     def getUsername(self):
         """ Prompt for an Artifactory username """
-        return input("Please provide a valid Artifactory user: ")
+        """TODO: Implement this function"""
+        return input("Please provide your Artifactory username: ")
 
     def getToken(self):
         """ Prompt for an Artifactory password/token/apikey """
