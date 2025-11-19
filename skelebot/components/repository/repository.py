@@ -44,10 +44,6 @@ class Artifact(SkeleYaml):
         ext = self.file.split(".")[1]
         ver_name = None
         prefix = prefix if prefix is not None else ""
-        if (self.singular):
-            ver_name = self.SINGULAR_NAME.format(prefix=prefix, filename=self.name, ext=ext)
-        else:
-            ver_name = self.VERSIONED_NAME.format(prefix=prefix, filename=self.name, version=version, ext=ext)
         return ver_name
 
 
