@@ -35,9 +35,5 @@ def get_env():
         if (prevArg == "-e") or (prevArg == "--env"):
             env = arg
             break
-        elif (prevArg not in baseArgs) and (prevArg.endswith("skelebot") == False):
-            break
-        else:
-            prevArg = arg
 
     return env
