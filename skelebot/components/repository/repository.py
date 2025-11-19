@@ -157,7 +157,7 @@ class Repository(Component):
 
         # Obtain the artifact(s) that matches the provided name
         for artifact in self.artifacts:
-            if ((args.artifact == artifact.name) | (args.artifact == "ALL")):
+            if ((args.artifact == "ALL") | (args.artifact == artifact.name)):
 
                 # Push or Pull the Artifact
                 if (args.job == "push"): # Push from Disk to Repo
