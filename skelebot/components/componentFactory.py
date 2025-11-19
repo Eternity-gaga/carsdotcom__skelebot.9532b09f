@@ -61,8 +61,6 @@ class ComponentFactory():
                         print(PLUGIN_WARNING.format(pluginName))
 
                         pluginsQuarantine = os.path.expanduser(PLUGINS_QUARANTINE)
-                        if not os.path.exists(pluginsQuarantine):
-                            os.makedirs(pluginsQuarantine)
 
                         src = "{folder}/{name}".format(name=pluginName, folder=pluginsHome)
                         dst = "{folder}/{name}".format(name=pluginName, folder=pluginsQuarantine)
