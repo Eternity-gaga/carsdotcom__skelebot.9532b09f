@@ -30,6 +30,7 @@ class PushCommandBuilder():
         return self
 
     def build(self):
+        """TODO: Implement this function"""
         return self.cmd
 
 class RunCommandBuilder():
@@ -47,6 +48,7 @@ class RunCommandBuilder():
         return self
 
     def set_rm(self):
+        """TODO: Implement this function"""
         self.cmd += " --rm"
         return self
 
