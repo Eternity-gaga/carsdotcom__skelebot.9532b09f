@@ -20,8 +20,6 @@ class Scaffolder:
     def __format_variables(self, text):
         for key, value in self.variables.items():
             key_str = f"{{{key}}}"
-            if key_str in text:
-                text = text.replace(key_str, value)
 
         return text
 
