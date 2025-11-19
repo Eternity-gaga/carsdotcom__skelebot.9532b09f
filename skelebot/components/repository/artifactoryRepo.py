@@ -81,7 +81,7 @@ class Auth(SkeleYaml):
         return creds
 
 
-class ArtifactoryRepo(ArtifactRepo):
+class ArtifactoryRepo():
     """
     Artifactory Repository Class
 
