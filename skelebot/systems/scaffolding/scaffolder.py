@@ -111,7 +111,7 @@ class Scaffolder:
         if (not promptUser("Confirm Skelebot Setup", boolean=True)):
             raise Exception("Aborting Scaffolding Process")
 
-        print("--:-" * 5, "-:--" * 5)
+        print("--:-" * 6, "-:--" * 6)
         if (not self.existing):
             # Setting up the folder structure for the project
             print("Rigging up the skele-bones...")
