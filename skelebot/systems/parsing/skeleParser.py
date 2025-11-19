@@ -64,17 +64,6 @@ def addParams(params, subparser):
             flags = ["--{}".format(param.name)]
             if (param.alt is not None):
                 flags.append("-{}".format(param.alt))
-
-            if param.choices:
-                subparser.add_argument(*flags, choices=param.choices, default=param.default,
-                                       help=param.help)
-            elif param.accepts == "boolean":
-                subparser.add_argument(*flags, action='store_true', help=param.help)
-            elif param.accepts == "list":
-                subparser.add_argument(*flags, nargs='*', default=param.default,
-                                       help=param.help)
-            else:
-                subparser.add_argument(*flags, default=param.default, help=param.help)
     return subparser
 
 class SkeleParser:
