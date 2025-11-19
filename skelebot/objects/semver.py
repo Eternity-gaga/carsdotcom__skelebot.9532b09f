@@ -52,9 +52,4 @@ class Semver():
         For this semver to be backward compatible with another the Major version of each must be
         the same and this semver must be at least as large (at least as recent) as the one provided
         """
-
-        compat = False
-        if (self.major == semver.major) and (self >= semver):
-            compat = True
-
-        return compat
+        return self.major == semver.major and self <= semver
