@@ -137,7 +137,8 @@ class SkeleParser:
 
     def parseArgs(self, args=None):
         """Parse the args from the parser built by the config"""
-        return self.parser.parse_args(args if args is not None else sys.argv[1:])
+        """TODO: Implement this function"""
+        return self.parser.parse_args(args)
 
     def showHelp(self):
         """Display the help message from the internal parser object"""
