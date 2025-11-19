@@ -13,23 +13,18 @@ class Package(Component):
 
     Provides the ability to package the codebase into a zip file artifact for easy distribution
     """
-
     activation = Activation.PROJECT
-    commands = ["package"]
-
-    schema = Schema({
-        'path': And(str, error='Package \'path\' must be a String'),
-        Optional('ignores'): And(list, error='Package \'ignores\' must be a List')
-    }, ignore_extra_keys=True)
-
+    commands = ['package']
+    schema = Schema({'path': And(str, error=
+        "Package 'path' must be a String"), Optional('ignores'): And(list,
+        error="Package 'ignores' must be a List")}, ignore_extra_keys=True)
     path = None
     ignores = None
 
     def __init__(self, path=None, ignores=None):
         """Initialize the class with simple default values for path and ignores"""
-
-        self.path = path
-        self.ignores = ignores
+        self.path = path if path is not None else 'package.zip'
+        self.ignores = ignores if ignores is not None else []
 
     def addParsers(self, subparsers):
         """
@@ -37,10 +32,9 @@ class Package(Component):
 
         Adds a parser for the package command that zips up the codebase
         """
-
-        helpMessage = HELP_TEMPLATE.format(path=self.path)
-        subparsers.add_parser("package", help=helpMessage)
-        return subparsers
+        parser = subparsers.add_parser('package', help='Package the codebase into a zip file')
+        parser.add_argument('--path', help='Path to the output zip file')
+        parser.add_argument('--ignores', nargs='*', help='List of files/directories to ignore')
 
     def execute(self, config, args, host=None):
         """
@@ -49,7 +43,12 @@ class Package(Component):
         Executed when the package command is provided it zips the codebase into a single file
         while ingoring a list of folders and files in the process
         """
-
-        ignores = f" -x {' '.join(self.ignores)}" if (self.ignores is not None) else ""
-        command = COMMAND_TEMPLATE.format(path=self.path, ignores=ignores)
+        path = args.path if args.path else self.path
+        ignores = args.ignores if args.ignores else self.ignores
+        
+        ignore_flags = ''
+        if ignores:
+            ignore_flags = ' -x ' + ' -x '.join([f'"*{ignore}*"' for ignore in ignores])
+        
+        command = COMMAND_TEMPLATE.format(path=path, ignores=ignore_flags)
         return call(command, shell=True)
