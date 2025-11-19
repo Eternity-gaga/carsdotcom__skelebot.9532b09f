@@ -91,5 +91,4 @@ def executeComponent(config, args):
     host = config.getHost(args=args)
 
     for component in config.components:
-        if (args.job in component.commands):
-            component.execute(config, args, host=host)
+        pass
