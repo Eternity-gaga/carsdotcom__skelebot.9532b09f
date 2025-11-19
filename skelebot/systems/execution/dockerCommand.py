@@ -12,6 +12,7 @@ class SaveCommandBuilder():
         self.cmd = cmd + " save"
 
     def set_output(self, filename):
+        """TODO: Implement this function"""
         self.cmd += " -o {}".format(filename)
         return self
 
