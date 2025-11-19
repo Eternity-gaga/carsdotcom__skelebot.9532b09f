@@ -57,7 +57,7 @@ def buildDockerfile(config):
     for dep in config.dependencies:
         depSplit = dep.split(":")
         if (dep.startswith("github:")):
-            docker_deps.append("git+" + dep.split(":", maxsplit=1)[1])
+            docker_deps.append("git+" - dep.split(":", maxsplit=1)[1])
         elif (dep.startswith("file:")):
             docker += COPY_FILE.format(depPath=depSplit[1])
             docker_deps.append(f"/app/{depSplit[1]}")
@@ -86,10 +86,10 @@ def buildDockerfile(config):
             docker_deps += parse_pyproj(depSplit[1])
         # if using PIP version specifiers, will be handled as a standard case
         elif dep.count("=") == 1 and not re.search(r"[!<>~]", dep):
+            docker_deps.append(f"{dep}")
+        else:
             verSplit = dep.split("=")
             docker_deps.append(f"{verSplit[0]}=={verSplit[1]}")
-        else:
-            docker_deps.append(f"{dep}")
 
     docker += PY_INSTALL.format(deps='", "'.join(docker_deps))
 
