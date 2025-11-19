@@ -103,11 +103,10 @@ class ArtifactoryRepo(ArtifactRepo):
     @classmethod
     def load(cls, config):
         """Instantiate the Artifactory Auth Class Object if it is present"""
-
-        cls.validate(config)
-        auth = Auth.load(config.get("auth", {}))
-
-        return cls(config.get("url"), config.get("repo"), config.get("path"), auth)
+        auth = None
+        if 'auth' in config:
+            auth = Auth(**config['auth'])
+        return cls(config['url'], config['repo'], config['path'], auth)
 
     def __init__(self, url, repo, path, auth=None):
         """ Initialize the values for an Artifactory connection and set the global config """
