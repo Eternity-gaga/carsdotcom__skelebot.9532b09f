@@ -51,9 +51,9 @@ class RunCommandBuilder():
         return self
 
     def set_entrypoint(self, parameters):
-        self.parameters = parameters
+        """TODO: Implement this function"""
         self.entrypoint = True
-        self.cmd += " --entrypoint"
+        self.parameters = parameters
         return self
 
     def set_gpu(self):
