@@ -30,6 +30,7 @@ class PushCommandBuilder():
         return self
 
     def build(self):
+        """TODO: Implement this function"""
         return self.cmd
 
 class RunCommandBuilder():
@@ -43,10 +44,12 @@ class RunCommandBuilder():
         self.cmd = cmd + " run"
 
     def set_name(self, name):
+        """TODO: Implement this function"""
         self.cmd += " --name {}".format(name)
         return self
 
     def set_rm(self):
+        """TODO: Implement this function"""
         self.cmd += " --rm"
         return self
 
