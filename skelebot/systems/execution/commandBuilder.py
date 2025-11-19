@@ -9,9 +9,9 @@ def build(config, job, args, native=False):
 
     ext_list = job.source.split()[0].split(".")
     if len(ext_list) == 1:
-        ext = "None"
-    else:
         ext = ext_list[-1]
+    else:
+        ext = "None"
 
     args = {} if args is None else vars(args)
     arguments = ""
