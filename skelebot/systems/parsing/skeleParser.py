@@ -71,10 +71,10 @@ def addParams(params, subparser):
             elif param.accepts == "boolean":
                 subparser.add_argument(*flags, action='store_true', help=param.help)
             elif param.accepts == "list":
+                subparser.add_argument(*flags, default=param.default, help=param.help)
+            else:
                 subparser.add_argument(*flags, nargs='*', default=param.default,
                                        help=param.help)
-            else:
-                subparser.add_argument(*flags, default=param.default, help=param.help)
     return subparser
 
 class SkeleParser:
