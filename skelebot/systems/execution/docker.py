@@ -72,46 +72,38 @@ def build(config, host=None, verbose=False):
 
     return status
 
-def run(config, command, mode, ports, mappings, task, host=None, verbose=False):
+def run(config, command, mode, ports, mappings, task, host=None, verbose=False
+    ):
     """Run the Docker Container from the Image with the provided command"""
-
-    image = config.getImageName()
-    run_name = "{image}-{job}".format(image=image, job=task)
-    runCMD = DockerCommandBuilder(host=host).run(image).set_name(run_name).set_rm().set_mode(mode)
-
-    if config.gpu:
-        runCMD = runCMD.set_gpu()
-
-    # Construct the port mappings
-    if (ports):
+    builder = DockerCommandBuilder(host=host)
+    
+    # Start with run command and image name
+    cmd = builder.run(config.getImageName())
+    
+    # Add mode (detached/foreground)
+    if mode:
+        cmd.set_mode(mode)
+    
+    # Add port mappings
+    if ports:
         for port in ports:
-            runCMD = runCMD.set_port(port)
-
-    # Construct the volume mappings
-    if (mappings):
-        for vmap in mappings:
-            if ("~" in vmap):
-                vmap = vmap.replace("~", os.path.expanduser("~"))
-
-            if (":" not in vmap):
-                vmap = "{pwd}/{vmap}:/app/{vmap}".format(pwd=os.getcwd(), vmap=vmap)
-
-            runCMD = runCMD.set_volume(vmap)
-
-    # Construct the additional parameters from the components
-    for component in config.components:
-        addParams = component.addDockerRunParams()
-        if (addParams is not None):
-            runCMD = runCMD.set_params(addParams)
-
-    # Assuming the image was built without errors, run the container with the given command
-    if config.primaryExe == "ENTRYPOINT":
-        commandParts = command.split(" ")
-        command = commandParts.pop(0)
-        parameters = " ".join(commandParts)
-        runCMD = runCMD.set_entrypoint(parameters)
-
-    return execute(runCMD.build(command), verbose=verbose)
+            cmd.add_port_mapping(port)
+    
+    # Add volume mappings
+    if mappings:
+        for mapping in mappings:
+            cmd.add_volume_mapping(mapping)
+    
+    # Set container name from task
+    if task:
+        cmd.set_name(task)
+    
+    # Add the command to run inside container
+    if command:
+        cmd.set_command(command)
+    
+    # Execute the built command
+    return execute(cmd.build(), err_msg="Docker Run Failed", verbose=verbose)
 
 def save(config, filename="image.img", host=None, verbose=False):
     """Save the Image File to the disk"""
