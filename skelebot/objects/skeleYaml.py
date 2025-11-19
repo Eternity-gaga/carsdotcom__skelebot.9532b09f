@@ -26,9 +26,12 @@ class SkeleYaml():
     @classmethod
     def load(cls, config):
         """Defines the default manner of loading a Component object from a config dict"""
-
+        """TODO: Implement this function"""
         cls.validate(config)
-        return cls(**config)
+        obj = cls()
+        for key, value in config.items():
+            setattr(obj, key, value)
+        return obj
 
     @classmethod
     def validate(cls, config):
