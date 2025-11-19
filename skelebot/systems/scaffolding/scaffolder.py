@@ -29,20 +29,33 @@ class Scaffolder:
         return eval(self.__format_variables(str(config)))
 
     def __load_git_template(self, url):
-        # Construct template_name (folder name) and template path
-        template_name = re.sub("[:/\\.@-]+", "_", url)
-        template_path = TEMPLATE_PATH.format(name=template_name)
-        template_path = os.path.join(os.path.dirname(__file__), template_path)
-
-        # Clone or pull the template from the Git URL into the template folder
-        if (os.path.exists(template_path)):
-            # If the template has been cloned before, just pull --rebase
-            status = call(f"cd {template_path} && git pull --rebase", shell=True)
-        else:
-            # If the template has NOT been cloned before, clone it
-            status = call(f"git clone {url} {template_path}", shell=True)
-
-        return self.__load_template(template_name)
+        """Load a template from a Git repository URL"""
+        import tempfile
+        import shutil
+    
+        # Create a temporary directory
+        temp_dir = tempfile.mkdtemp()
+    
+        try:
+            # Clone the git repository
+            call(["git", "clone", url, temp_dir])
+        
+            # Load the template.yaml file
+            template_path = os.path.join(temp_dir, "template.yaml")
+            with open(template_path, "r", encoding="utf-8") as yaml_file:
+                yaml_text = self.__format_variables(yaml_file.read())
+                template = pyyaml.load(yaml_text, Loader=pyyaml.FullLoader)
+        
+            # Update file paths in the template
+            for file_dict in template.get("files", []):
+                file_path = file_dict["template"]
+                file_dict["template"] = os.path.join(temp_dir, file_path)
+            
+            return template
+        
+        finally:
+            # Clean up the temporary directory
+            shutil.rmtree(temp_dir)
 
     def __load_template(self, name):
         template = None
