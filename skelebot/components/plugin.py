@@ -34,17 +34,12 @@ class Plugin(Component):
         When the plugin command is provided the plugin from the zip file specified in the plugin
         argument is installed in the Skelebot Plugins folder inside Skelebot Home
         """
+        plugin_path = args.plugin
+        if not os.path.exists(plugin_path):
+            raise FileNotFoundError(f"Plugin file not found: {plugin_path}")
 
-        # Create the ~/.skelebot directory if not already present
-        skelebotHome = os.path.expanduser(SKELEBOT_HOME)
-        if (os.path.exists(skelebotHome) is False):
-            os.makedirs(skelebotHome, exist_ok=True)
+        plugins_dir = os.path.join(SKELEBOT_HOME, PLUGINS_HOME)
+        os.makedirs(plugins_dir, exist_ok=True)
 
-        # Create the ~/.skelebot/plugins directory if not already present
-        pluginsHome = os.path.expanduser(PLUGINS_HOME)
-        if (os.path.exists(pluginsHome) is False):
-            os.makedirs(pluginsHome, exist_ok=True)
-
-        # Unzip the plugin into the plugins folder
-        with zipfile.ZipFile(args.plugin, "r") as zip_ref:
-            zip_ref.extractall(pluginsHome)
+        with zipfile.ZipFile(plugin_path, 'r') as zip_ref:
+            zip_ref.extractall(plugins_dir)
