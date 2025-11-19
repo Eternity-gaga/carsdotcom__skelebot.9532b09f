@@ -84,60 +84,38 @@ class SkeleParser:
     A wrapper around the argparse that constructs the interface to Skelebot based on the user's
     skelebot.yaml configuration file
     """
-
     parser = None
     config = None
     env = None
     desc = None
 
-    # Initialize the parser with the given config and environment
     def __init__(self, config=None, env=None):
         """Initialize the argparse Parser based on the Config data if it is present"""
-
         self.config = config
         self.env = env
-        self.desc = self.buildDescription()
+        self.parser = argparse.ArgumentParser(description=self.buildDescription())
+        
+        # Add global arguments
+        self.parser.add_argument(VN_ARG, VN_ALT, action='store_true', dest=VN_DST, help=VN_HELP)
+        self.parser.add_argument(CN_ARG, CN_ALT, action='store_true', dest=CN_DST, help=CN_HELP)
+        self.parser.add_argument(VB_ARG, VB_ALT, action='store_true', dest=VB_DST, help=VB_HELP)
+        self.parser.add_argument(SB_ARG, SB_ALT, action='store_true', dest=SB_DST, help=SB_HELP)
+        self.parser.add_argument(HS_ARG, HS_ALT, dest=HS_DST, help=HS_HELP)
+        self.parser.add_argument(NT_ARG, NT_ALT, action='store_true', dest=NT_DST, help=NT_HELP)
+        self.parser.add_argument(ENV_ARG, ENV_ALT, dest="env", help=ENV_HELP)
 
-        # ---Standard Parser Setup---
-
-        # Construct the root argument parser from which all sub-parsers will be built
-        formatter = argparse.RawTextHelpFormatter
-        self.parser = argparse.ArgumentParser(description=self.desc, formatter_class=formatter)
-        self.parser.add_argument(VN_ALT, VN_ARG, help=VN_HELP, action='store_true', dest=VN_DST)
-        subparsers = self.parser.add_subparsers(dest="job")
-
-        if (config.name is None):
-            # Add SCF parser
-            scaffoldParser = subparsers.add_parser(SCF_ARG, help=SCF_HELP)
-            scaffoldParser.add_argument(SCF_EX_ALT, SCF_EX, action='store_true', help=SCF_EX_HELP)
-        else:
-            # Add STANDARD PARAMS
-            self.parser.add_argument(ENV_ALT, ENV_ARG, help=ENV_HELP)
-            self.parser.add_argument(HS_ALT, HS_ARG, help=HS_HELP, dest=HS_DST)
-            self.parser.add_argument(SB_ALT, SB_ARG, help=SB_HELP, action='store_true', dest=SB_DST)
-            self.parser.add_argument(NT_ALT, NT_ARG, help=NT_HELP, action='store_true', dest=NT_DST)
-            self.parser.add_argument(CN_ALT, CN_ARG, help=CN_HELP, action='store_true', dest=CN_DST)
-            self.parser.add_argument(VB_ALT, VB_ARG, help=VB_HELP, action='store_true', dest=VB_DST)
-
-        # ---Config Based Parser Setup---
-
-        # Add JOBS
-        if (config.jobs is not None):
+        if config is not None:
+            subparsers = self.parser.add_subparsers(dest='job', help='Job to execute')
             for job in config.jobs:
-                subparser = subparsers.add_parser(job.name, help=job.help + " ("+job.source+")")
-
-                # Add ARGS and PARAMS
+                subparser = subparsers.add_parser(job.name, help=job.help)
                 subparser = addArgs(job.args, subparser)
                 subparser = addParams(job.params, subparser)
-                subparser = addParams(config.params, subparser)
-
-        # Add COMPONENT parsers
-        for component in self.config.components:
-            subparsers = component.addParsers(subparsers)
 
     def parseArgs(self, args=None):
         """Parse the args from the parser built by the config"""
-        return self.parser.parse_args(args if args is not None else sys.argv[1:])
+        if args is None:
+            args = sys.argv[1:]
+        return self.parser.parse_args(args)
 
     def showHelp(self):
         """Display the help message from the internal parser object"""
@@ -145,13 +123,7 @@ class SkeleParser:
 
     def buildDescription(self):
         """Construct the description text for the '--help' output"""
-
-        description = "Skelebot Version: {version}".format(version=VERSION)
-        if (self.config.name is not None):
-            name = " ".join([word.capitalize() for word in self.config.name.split("-")])
-            description = self.config.description
-            version = self.config.version
-            description = DESCRIPTION.format(version=VERSION, project=name, desc=description,
-                                             pVersion=version, env=self.env)
-
-        return description
+        self.desc = DESCRIPTION
+        if self.config is not None and self.config.description is not None:
+            self.desc += "\n\n" + self.config.description
+        return self.desc
