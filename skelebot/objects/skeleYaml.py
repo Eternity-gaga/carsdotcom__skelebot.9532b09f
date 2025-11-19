@@ -39,26 +39,14 @@ class SkeleYaml():
 
     def toDict(self):
         """Convert the object attributes into a Dict structure that is ready for YAML generation"""
-
-        dct = copy.deepcopy(vars(self))
-        removeList = []
-        for key, value in dct.items():
-            if (value is None) or (value == []):
-                removeList.append(key)
-            elif (isinstance(value, SkeleYaml)):
-                dct[key] = value.toDict()
-            elif (isinstance(value, list)):
-                dctList = []
-                for element in value:
-                    dctList.append(element.toDict() if isinstance(element, SkeleYaml) else element)
-                dct[key] = dctList
-            elif (isinstance(value, dict)):
-                dctDict = {}
-                for item_key, item_value in value.items():
-                    dctDict[item_key] = item_value.toDict() if (isinstance(item_value, SkeleYaml)) else item_value
-                dct[key] = dctDict
-
-        for key in removeList:
-            del dct[key]
-
-        return dct
+        """TODO: Implement this function"""
+        result = {}
+        for key, value in self.__dict__.items():
+            if not key.startswith('_'):
+                if isinstance(value, SkeleYaml):
+                    result[key] = value.toDict()
+                elif isinstance(value, list):
+                    result[key] = [item.toDict() if isinstance(item, SkeleYaml) else item for item in value]
+                else:
+                    result[key] = copy.deepcopy(value)
+        return result
