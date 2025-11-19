@@ -23,9 +23,8 @@ class Environments(Component):
 
         Adds a parser for the envs command to list the available skelebot environments.
         """
-
-        subparsers.add_parser("envs", help=HELP_MESSAGE)
-        return subparsers
+        envParser = subparsers.add_parser("envs", help=HELP_MESSAGE)
+        envParser.set_defaults(func=self.execute)
 
     def execute(self, config, args, host=None):
         """
