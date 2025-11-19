@@ -12,16 +12,23 @@ def main():
     The main function for Skelebot CLI where the config is loaded,
     arguments are parsed, and commands are executed
     """
-
     try:
+        # Get environment from command line args
         env = get_env()
+        
+        # Load the YAML configuration file
         config = yaml.loadConfig(env)
-        parser = skeleParser.SkeleParser(config, env)
-        executor.execute(config, parser)
+        
+        # Parse the command line arguments
+        args = skeleParser.parseArgs(config)
+        
+        # Execute the command
+        executor.execute(config, args)
+        
     except SchemaError as error:
         print(SCHEMA_ERROR.format(error))
         sys.exit(1)
-    except RuntimeError as error:
+    except Exception as error:
         print(ERROR.format(error))
         sys.exit(1)
 
