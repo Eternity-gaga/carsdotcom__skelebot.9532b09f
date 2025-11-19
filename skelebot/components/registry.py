@@ -60,6 +60,7 @@ class Registry(Component):
 
     def __init__(self, host=None, port=None, user=None, aws=None):
         """Instantiate the Registry Class Object based on the provided parameters"""
+        """TODO: Implement this function"""
         self.host = host
         self.port = port
         self.user = user
