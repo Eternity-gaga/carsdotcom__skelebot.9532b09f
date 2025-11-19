@@ -11,29 +11,40 @@ from ...common import INFO
 
 def execute(config, sbParser, args=None):
     """Execute the command(s) that was sent into Skelebot based on the project Config"""
+    """TODO: Implement this function"""
+    if (args is None):
+        args = sbParser.parse_args()
 
-    args = args if args is not None else sys.argv[1:]
-    for command in getCommands(args):
-        args = sbParser.parseArgs(command)
+    if (args.version_global):
+        print(VERSION)
+        return 0
 
-        if (vars(args).get("version_global", False)):
-            print("Skelebot v{}".format(VERSION))
-        elif (vars(args).get("contact_global", False)):
-            print(config.contact)
-        elif (args.job is None):
-            sbParser.showHelp()
-        elif (args.job == "scaffold"):
-            scaffolder = Scaffolder(existing=args.existing)
-            scaffolder.scaffold()
+    if (args.scaffold_global):
+        scaffolder = Scaffolder()
+        scaffolder.scaffold()
+        return 0
+
+    commands = getCommands(args.commands)
+    status = 0
+
+    for command in commands:
+        args.commands = command
+        args.job = command[0] if len(command) > 0 else None
+
+        if (args.job is None):
+            sbParser.print_help()
+            return 1
+
+        job = getJob(config, args)
+        if (job is not None):
+            status = executeJob(config, args, job)
         else:
-            job = getJob(config, args)
+            status = executeComponent(config, args)
 
-            if (job is not None):
-                status = executeJob(config, args, job)
-                if status != 0:
-                    sys.exit(status)
-            else:
-                executeComponent(config, args)
+        if (status != 0):
+            break
+
+    return status
 
 def getCommands(args):
     """Split (if needed) and obtain the list of commands that were sent into Skelebot"""
