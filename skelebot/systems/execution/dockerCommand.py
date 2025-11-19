@@ -43,6 +43,7 @@ class RunCommandBuilder():
         self.cmd = cmd + " run"
 
     def set_name(self, name):
+        """TODO: Implement this function"""
         self.cmd += " --name {}".format(name)
         return self
 
@@ -91,9 +92,6 @@ class DockerCommandBuilder():
 
     def __init__(self, host=None):
         self.cmd = "docker"
-        if host is not None:
-            print("Executing Docker on Host {}".format(host))
-            self.cmd += " -H {}".format(host)
 
     def login(self, hub):
         self.cmd += " login {}".format(hub)
