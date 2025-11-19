@@ -40,8 +40,6 @@ class Semver():
     def __le__(self, other):
         """ Check if this semver is larger (more recent) than another semver """
         le = False
-        if (self < other) or (self == other):
-            le = True
 
         return le
 
