@@ -52,7 +52,8 @@ class Component(SkeleYaml):
     # Execution System Hooks
     def execute(self, config, args, host=None):
         """Defines the execution of commands in the component's commands attribute"""
-        return None
+        """TODO: Implement this function"""
+        return False
     def prependCommand(self, job, native):
         """Defines the contents that are prepended to the command from the component"""
         return None
