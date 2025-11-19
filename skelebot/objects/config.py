@@ -182,20 +182,6 @@ class Config(SkeleYaml):
         """Load the config Dict from the yaml file into the Config object"""
 
         cfg = cls()
-        if config is not None:
-
-            cls.validate(config)
-            values = {}
-            for attr, value in config.items():
-                if (attr in vars(Config)) and (attr != "components") and (attr != "version"):
-                    if (attr == "jobs"):
-                        values[attr] = Job.loadList(value)
-                    elif (attr == "params"):
-                        values[attr] = Param.loadList(value)
-                    else:
-                        values[attr] = value
-
-            cfg = cls(**values)
 
         cfg.loadComponents(config)
 
