@@ -47,13 +47,12 @@ VB_HELP = "Print all job commands to the screen just before execution"
 
 def addArgs(args, subparser):
     """Add args to the given subparser"""
-
     if (args is not None):
         for arg in args:
-            if not arg.choices:
-                subparser.add_argument(arg.name, help=arg.help)
-            else:
+            if arg.choices:
                 subparser.add_argument(arg.name, choices=arg.choices, help=arg.help)
+            else:
+                subparser.add_argument(arg.name, help=arg.help)
     return subparser
 
 def addParams(params, subparser):
