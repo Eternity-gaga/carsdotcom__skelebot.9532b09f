@@ -43,10 +43,8 @@ class Jupyter(Component):
 
         Adds a parser for the jupter command the starts up the notebooks in Docker
         """
-
-        helpMessage = HELP_TEMPLATE.format(port=self.port, folder=self.folder)
-        subparsers.add_parser("jupyter", help=helpMessage)
-        return subparsers
+        help_text = HELP_TEMPLATE.format(port=self.port, folder=self.folder)
+        subparsers.add_parser("jupyter", help=help_text)
 
     def execute(self, config, args, host=None):
         """
