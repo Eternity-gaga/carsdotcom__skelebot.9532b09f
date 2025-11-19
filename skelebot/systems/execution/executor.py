@@ -62,29 +62,16 @@ def getJob(config, args):
 
 def executeJob(config, args, job):
     """Execute a Config job either natively or through Docker by building a command from it"""
-
-    command = buildCommand(config, job, args, args.native_global)
-    host = config.getHost(job=job, args=args)
-
-    is_native = args.native_global
-    if (job.native == "always"):
-        is_native = True
-    elif (job.native == "never"):
-        is_native = False
-
-    if (is_native):
-        if args.verbose_global:
-            print(INFO.format(command))
-        status = call(command, shell=True)
+    """TODO: Implement this function"""
+    command = buildCommand(config, args, job)
+    INFO("Executing Job: {}".format(job.name))
+    
+    if config.docker is not None:
+        if config.docker.build:
+            buildDocker(config)
+        return runDocker(config, command)
     else:
-        if (not args.skip_build_global):
-            buildDocker(config, host=host, verbose=args.verbose_global)
-        ports = sorted(list(set(config.ports + job.ports)))
-        status = runDocker(
-            config, command, job.mode, ports, job.mappings, job.name, host=host,
-            verbose=args.verbose_global
-        )
-    return(status)
+        return call(command)
 
 def executeComponent(config, args):
     """Execute a Component of Skelebot"""
