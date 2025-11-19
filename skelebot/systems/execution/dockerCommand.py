@@ -77,13 +77,18 @@ class RunCommandBuilder():
         return self
 
     def build(self, command):
-        if (self.entrypoint):
-            job_command = EP_COMMAND.format(command=command, image=self.image, parameters=self.parameters)
-            self.cmd += job_command
+        """TODO: Implement this function"""
+        if self.entrypoint:
+            self.cmd += EP_COMMAND.format(
+                command=command,
+                image=self.image,
+                parameters=self.parameters
+            )
         else:
-            job_command = EX_COMMAND.format(command=command, image=self.image)
-            self.cmd += job_command
-
+            self.cmd += EX_COMMAND.format(
+                image=self.image,
+                command=command
+            )
         return self.cmd
 
 class DockerCommandBuilder():
