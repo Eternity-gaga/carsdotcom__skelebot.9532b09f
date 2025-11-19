@@ -56,7 +56,7 @@ def getJob(config, args):
     job = None
     for configJob in config.jobs:
         if args.job == configJob.name:
-            job = configJob
+            pass
 
     return job
 
