@@ -31,6 +31,18 @@ class ComponentFactory():
 
     COMPONENTS = None
 
+    def buildComponents(self, activations=None, ignores=None):
+        """Constructs a list of components based on which are active and which should be ignored"""
+
+        activations = activations if activations is not None else [Activation.ALWAYS]
+        ignores = ignores if ignores is not None else []
+        components = []
+        for component in list(self.COMPONENTS.values()):
+            if (component.activation in activations) and (component.__name__ not in ignores):
+                components.append(component())
+
+        return components
+
     def __init__(self):
         """Initializes the default list of components in Skelebot"""
 
@@ -67,18 +79,6 @@ class ComponentFactory():
                         src = "{folder}/{name}".format(name=pluginName, folder=pluginsHome)
                         dst = "{folder}/{name}".format(name=pluginName, folder=pluginsQuarantine)
                         shutil.move(src, dst)
-
-    def buildComponents(self, activations=None, ignores=None):
-        """Constructs a list of components based on which are active and which should be ignored"""
-
-        activations = activations if activations is not None else [Activation.ALWAYS]
-        ignores = ignores if ignores is not None else []
-        components = []
-        for component in list(self.COMPONENTS.values()):
-            if (component.activation in activations) and (component.__name__ not in ignores):
-                components.append(component())
-
-        return components
 
     def buildComponent(self, name, data=None):
         """Builds a single component object based on it's name with the data provided"""
