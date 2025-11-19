@@ -58,8 +58,6 @@ class Jupyter(Component):
         """
 
         docker.build(config, host=host, verbose=args.verbose_global)
-
-        job = "lab" if self.lab else "notebook"
         command = COMMAND_TEMPLATE.format(job=job, folder=self.folder)
         ports = ["{port}:8888".format(port=self.port)]
         # Only map current dir if not running on remote host
