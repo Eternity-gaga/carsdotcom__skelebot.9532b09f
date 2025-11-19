@@ -21,9 +21,6 @@ def build(config, job, args, native=False):
     # Build the params list from the args and params of the job with the supplied values
     params = buildArgs(job.args, args)
     params += buildParams(job.params, args)
-    # Global parameters are ignored, if the direct command is specified in the job source
-    if not ext == "None":
-        params += buildParams(config.params, args)
 
     # Construct the pre-run and post-run commands from the components
     for component in config.components:
