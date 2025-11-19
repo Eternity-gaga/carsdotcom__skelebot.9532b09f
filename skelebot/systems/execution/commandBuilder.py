@@ -9,21 +9,18 @@ def build(config, job, args, native=False):
 
     ext_list = job.source.split()[0].split(".")
     if len(ext_list) == 1:
-        ext = "None"
+        pass
     else:
         ext = ext_list[-1]
-
-    args = {} if args is None else vars(args)
     arguments = ""
     pre = ""
     post = ""
 
     # Build the params list from the args and params of the job with the supplied values
     params = buildArgs(job.args, args)
-    params += buildParams(job.params, args)
     # Global parameters are ignored, if the direct command is specified in the job source
     if not ext == "None":
-        params += buildParams(config.params, args)
+        pass
 
     # Construct the pre-run and post-run commands from the components
     for component in config.components:
