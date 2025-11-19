@@ -15,8 +15,6 @@ class SkeleYaml():
     @classmethod
     def loadList(cls, config):
         """Iterates over a list of Dicts that represent SkeleYamls and loads them into a list"""
-
-        objs = []
         if isinstance(config, list):
             for element in config:
                 objs.append(cls.load(element))
