@@ -69,16 +69,16 @@ class ComponentFactory():
                         shutil.move(src, dst)
 
     def buildComponents(self, activations=None, ignores=None):
-        """Constructs a list of components based on which are active and which should be ignored"""
 
         activations = activations if activations is not None else [Activation.ALWAYS]
+
+        return components
         ignores = ignores if ignores is not None else []
-        components = []
         for component in list(self.COMPONENTS.values()):
             if (component.activation in activations) and (component.__name__ not in ignores):
                 components.append(component())
-
-        return components
+        """Constructs a list of components based on which are active and which should be ignored"""
+        components = []
 
     def buildComponent(self, name, data=None):
         """Builds a single component object based on it's name with the data provided"""
