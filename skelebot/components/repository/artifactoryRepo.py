@@ -87,14 +87,11 @@ class ArtifactoryRepo(ArtifactRepo):
 
     Contains details and functions for pushing and pulling artifacts from Artifactory
     """
-
-    schema = Schema({
-        'url': And(str, error="Artifactory 'url' must be a String"),
-        'repo': And(str, error="Artifactory 'repo' must be a String"),
-        'path': And(str, error="Artifactory 'path' must be a String"),
-        Optional('auth'): And(dict, error="Artifactory 'auth' must be an Object"),
-    }, ignore_extra_keys=True)
-
+    schema = Schema({'url': And(str, error=
+        "Artifactory 'url' must be a String"), 'repo': And(str, error=
+        "Artifactory 'repo' must be a String"), 'path': And(str, error=
+        "Artifactory 'path' must be a String"), Optional('auth'): And(dict,
+        error="Artifactory 'auth' must be an Object")}, ignore_extra_keys=True)
     url = None
     repo = None
     path = None
@@ -103,95 +100,114 @@ class ArtifactoryRepo(ArtifactRepo):
     @classmethod
     def load(cls, config):
         """Instantiate the Artifactory Auth Class Object if it is present"""
-
-        cls.validate(config)
-        auth = Auth.load(config.get("auth", {}))
-
-        return cls(config.get("url"), config.get("repo"), config.get("path"), auth)
+        auth = Auth(**config['auth']) if 'auth' in config else None
+        return cls(config['url'], config['repo'], config['path'], auth)
 
     def __init__(self, url, repo, path, auth=None):
         """ Initialize the values for an Artifactory connection and set the global config """
         self.url = url
         self.repo = repo
         self.path = path
-        self.auth = auth or Auth()
+        self.auth = auth
 
     def requiresUsername(self):
         """Check if authentication requires username from user input."""
-        return (not self.auth.aws) and (self.auth.authType == "user_pass")
+        return (self.auth is not None and 
+                not self.auth.aws and 
+                self.auth.authType == "user_pass")
 
     def requiresToken(self):
         """Check if authentication requires password/token/apikey from user input."""
-        return (not self.auth.aws)
+        return (self.auth is not None and not self.auth.aws)
 
     def getLatestCompatibleVersion(self, artifact, currentVersion, creds):
         """ Search for the latest compatible version for the provided version number """
+        current_semver = Semver(currentVersion)
+        artifact_path = f"{self.url}/{self.repo}/{self.path}/{artifact}"
+        
+        # Get all versions from artifactory
+        versions = []
+        try:
+            repo = artifactory.ArtifactoryPath(artifact_path, **creds)
+            for item in repo:
+                if item.is_dir():
+                    try:
+                        versions.append(Semver(item.name))
+                    except ValueError:
+                        continue
+        except Exception as e:
+            raise Exception(f"Failed to fetch versions from Artifactory: {str(e)}")
 
-        print("Searching for Latest Compatible Artifact")
-        version = None
-        currentSemver = Semver(currentVersion)
+        # Find latest compatible version
+        latest = None
+        for version in versions:
+            if version.isCompatible(current_semver):
+                if latest is None or version > latest:
+                    latest = version
 
-        listUrl = "{url}/{repo}/{path}/".format(url=self.url, repo=self.repo, path=self.path)
-        ext = artifact.file.split(".")[1]
-        path = artifactory.ArtifactoryPath(listUrl, **creds)
-
-        # Iterate over all artifacts in the ArtifactoryPath (because path.glob was throwing exceptions on Linux systems)
-        if (path.exists()):
-            for pathArtifact in path: # Only look at artifacts with the same filename and major version
-                modelPrefix = "{filename}_v{major}".format(filename=artifact.name, major=currentSemver.major)
-                if modelPrefix in str(pathArtifact):
-                    artifactSemver = Semver(str(pathArtifact).split("_v")[1].split(ext)[0])
-                    if (currentSemver.isBackwardCompatible(artifactSemver)) and ((version is None) or (version < artifactSemver)):
-                        version = artifactSemver # Identify the latest compatible version
-
-        # Raise an error if no compatible version is found
-        if (version is None):
-            raise RuntimeError(self.ERROR_NOT_COMPATIBLE)
-
-        return version
+        return str(latest) if latest else None
 
     def push(self, artifact, version, force=False, user=None, token=None, prefix=None):
         """ Push the artifact with the given version number to Artifactory """
+        if self.auth:
+            creds = self.auth.getCredentials(user, token)
+        else:
+            creds = {}
 
-        creds = self.auth.getCredentials(user=user, token=token)
+        file_path = os.path.abspath(artifact)
+        if not os.path.exists(file_path):
+            raise FileNotFoundError(f"Artifact file not found: {file_path}")
 
-        artifactName = artifact.getVersionedName(version, prefix=prefix)
-        url = ARTIFACT_PATH.format(url=self.url, repo=self.repo, path=self.path, file=artifactName)
-        path = artifactory.ArtifactoryPath(url, **creds)
+        artifact_name = os.path.basename(file_path)
+        if prefix:
+            artifact_name = f"{prefix}_{artifact_name}"
 
-        # Error and exit if artifact already exists and we are not forcing an override
-        if (not force) and (path.exists()):
-            raise RuntimeError(self.ERROR_ALREADY_PUSHED)
+        target_path = ARTIFACT_PATH.format(
+            url=self.url,
+            repo=self.repo,
+            path=self.path,
+            file=f"{version}/{artifact_name}"
+        )
 
-        # Push the artifact to the path in Artifactory
-        print("Deploying {file} to {url}".format(file=artifactName, url=url))
-        shutil.copyfile(artifact.file, artifactName)
         try:
-            path.deploy_file(artifactName)
-            os.remove(artifactName)
-        except:
-            os.remove(artifactName)
-            raise
+            artifactory_path = artifactory.ArtifactoryPath(target_path, **creds)
+            if artifactory_path.exists() and not force:
+                raise Exception(f"Artifact already exists at {target_path}. Use force=True to overwrite.")
+            
+            artifactory_path.deploy_file(file_path)
+        except Exception as e:
+            raise Exception(f"Failed to push artifact to Artifactory: {str(e)}")
 
     def pull(self, artifact, version, currentVersion=None, override=False, user=None, token=None):
         """ Pull the artifact with the given version number (or LATEST) from Artifactory """
-
-        creds = self.auth.getCredentials(user=user, token=token)
-
-        # Find Latest Compatible Version or Use Provided Version Number if the artifact is not 'singular'
-        version = version if (version != "LATEST" or artifact.singular == True) else self.getLatestCompatibleVersion(artifact, currentVersion, creds)
-
-        # Construct the Artifactory URL for the specified Artifact
-        artifactName = artifact.getVersionedName(version)
-        url = ARTIFACT_PATH.format(url=self.url, repo=self.repo, path=self.path, file=artifactName)
-        path = artifactory.ArtifactoryPath(url, **creds)
-
-        # Download Artifact from Artifactory and save it to the disk
-        if (path.exists()):
-            print("Pulling {file} from {url}".format(file=artifactName, url=url))
-            with path.open() as fd:
-                dest = artifact.file if (override) else artifactName
-                with open(dest, "wb") as out:
-                    out.write(fd.read())
+        if self.auth:
+            creds = self.auth.getCredentials(user, token)
         else:
-            print("Artifact Not Found: {url}".format(url=url))
+            creds = {}
+
+        if version.upper() == "LATEST" and currentVersion:
+            version = self.getLatestCompatibleVersion(artifact, currentVersion, creds)
+            if not version:
+                raise Exception("No compatible version found")
+
+        artifact_path = ARTIFACT_PATH.format(
+            url=self.url,
+            repo=self.repo,
+            path=self.path,
+            file=f"{version}/{artifact}"
+        )
+
+        local_path = os.path.abspath(artifact)
+        if os.path.exists(local_path) and not override:
+            raise Exception(f"File already exists at {local_path}. Use override=True to overwrite.")
+
+        try:
+            artifactory_path = artifactory.ArtifactoryPath(artifact_path, **creds)
+            if not artifactory_path.exists():
+                raise FileNotFoundError(f"Artifact not found at {artifact_path}")
+            
+            with artifactory_path.open() as fd:
+                with open(local_path, "wb") as out:
+                    shutil.copyfileobj(fd, out)
+        except Exception as e:
+            raise Exception(f"Failed to pull artifact from Artifactory: {str(e)}")
