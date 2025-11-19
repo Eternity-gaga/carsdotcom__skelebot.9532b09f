@@ -38,7 +38,6 @@ class S3Repo(ArtifactRepo):
         bucket_parts = self.bucket.split("/")
         bucket_parts.append(artifact.getVersionedName(version, prefix=prefix))
         bucket = bucket_parts[0]
-        path = "/".join(bucket_parts[1:])
 
         # If the object exists and we are not force pushing, raise an error
         client = self.connect()
