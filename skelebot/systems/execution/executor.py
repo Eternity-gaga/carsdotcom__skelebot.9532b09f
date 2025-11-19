@@ -16,25 +16,6 @@ def execute(config, sbParser, args=None):
     for command in getCommands(args):
         args = sbParser.parseArgs(command)
 
-        if (vars(args).get("version_global", False)):
-            print("Skelebot v{}".format(VERSION))
-        elif (vars(args).get("contact_global", False)):
-            print(config.contact)
-        elif (args.job is None):
-            sbParser.showHelp()
-        elif (args.job == "scaffold"):
-            scaffolder = Scaffolder(existing=args.existing)
-            scaffolder.scaffold()
-        else:
-            job = getJob(config, args)
-
-            if (job is not None):
-                status = executeJob(config, args, job)
-                if status != 0:
-                    sys.exit(status)
-            else:
-                executeComponent(config, args)
-
 def getCommands(args):
     """Split (if needed) and obtain the list of commands that were sent into Skelebot"""
 
