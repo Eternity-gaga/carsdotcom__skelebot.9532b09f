@@ -143,26 +143,61 @@ class Repository(Component):
         return subparsers
 
     def execute(self, config, args, host=None):
+        """Execute push or pull commands for artifacts in the configured repository"""
+        if args.command == "push":
+            version = config.version
+            if version is None:
+                raise Exception("Project version must be specified in config to push artifacts")
 
-        # Obtain the user and token if required
-        user = None
-        token = None
-        if (self.requiresUsername()):
-            user = args.user
-        if (self.requiresToken()):
-            token = args.token
+            if len(self.artifacts) == 0:
+                raise Exception("No artifacts defined in configuration")
 
-        # Obtain the configured artifact repository
-        artifactRepo = self.s3 if self.s3 is not None else self.artifactory
+            auth = {}
+            if self.requiresUsername() and args.user:
+                auth["user"] = args.user
+            if self.requiresToken() and args.token:
+                auth["token"] = args.token
 
-        # Obtain the artifact(s) that matches the provided name
-        for artifact in self.artifacts:
-            if ((args.artifact == artifact.name) | (args.artifact == "ALL")):
+            if args.artifact == "ALL":
+                for artifact in self.artifacts:
+                    filename = artifact.getVersionedName(version, args.prefix)
+                    if self.artifactory is not None:
+                        self.artifactory.push(artifact.file, filename, version, args.force, **auth)
+                    else:
+                        self.s3.push(artifact.file, filename, version, args.force)
+            else:
+                artifact = next((a for a in self.artifacts if a.name == args.artifact), None)
+                if artifact is None:
+                    raise Exception("Artifact '{}' not found in configuration".format(args.artifact))
+                filename = artifact.getVersionedName(version, args.prefix)
+                if self.artifactory is not None:
+                    self.artifactory.push(artifact.file, filename, version, args.force, **auth)
+                else:
+                    self.s3.push(artifact.file, filename, version, args.force)
 
-                # Push or Pull the Artifact
-                if (args.job == "push"): # Push from Disk to Repo
-                    print("Pushing version {version} of {artifact}".format(version=config.version, artifact=artifact.name))
-                    artifactRepo.push(artifact, config.version, args.force, user, token, args.prefix)
-                elif (args.job == "pull"): # Pull from Repo to Disk
-                    print("Pulling version {version} of {artifact}".format(version=args.version, artifact=artifact.name))
-                    artifactRepo.pull(artifact, args.version, config.version, args.override, user, token)
+        elif args.command == "pull":
+            if len(self.artifacts) == 0:
+                raise Exception("No artifacts defined in configuration")
+
+            auth = {}
+            if self.requiresUsername() and args.user:
+                auth["user"] = args.user
+            if self.requiresToken() and args.token:
+                auth["token"] = args.token
+
+            if args.artifact == "ALL":
+                for artifact in self.artifacts:
+                    filename = artifact.getVersionedName(args.version, args.prefix)
+                    if self.artifactory is not None:
+                        self.artifactory.pull(artifact.file, filename, args.version, args.override, **auth)
+                    else:
+                        self.s3.pull(artifact.file, filename, args.version, args.override)
+            else:
+                artifact = next((a for a in self.artifacts if a.name == args.artifact), None)
+                if artifact is None:
+                    raise Exception("Artifact '{}' not found in configuration".format(args.artifact))
+                filename = artifact.getVersionedName(args.version, args.prefix)
+                if self.artifactory is not None:
+                    self.artifactory.pull(artifact.file, filename, args.version, args.override, **auth)
+                else:
+                    self.s3.pull(artifact.file, filename, args.version, args.override)
