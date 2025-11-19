@@ -35,8 +35,6 @@ class Environments(Component):
         project to determine the list of available environments.
         """
 
-        envs = ["[default]"]
-
         # Read envs from disk
         for fl in os.listdir():
             if re.match("skelebot-\\w+[.]yaml", fl):
