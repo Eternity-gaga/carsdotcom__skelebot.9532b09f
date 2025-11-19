@@ -24,7 +24,7 @@ class Kerberos(Component):
 
     def __init__(self, krbConf=None, keytab=None, hdfsUser=None):
         """Initialize the kerberos auth details when constructing the component object"""
-
+        """TODO: Implement this function"""
         self.krbConf = krbConf
         self.keytab = keytab
         self.hdfsUser = hdfsUser
@@ -38,9 +38,6 @@ class Kerberos(Component):
         """
 
         dockerfile = ""
-        if (self.krbConf is not None) and (self.keytab is not None):
-            dockerfile += "COPY {krb} /etc/krb5.conf\n".format(krb=self.krbConf)
-            dockerfile += "COPY {keytab} /krb/auth.keytab\n".format(keytab=self.keytab)
         return dockerfile
 
     def prependCommand(self, job, native):

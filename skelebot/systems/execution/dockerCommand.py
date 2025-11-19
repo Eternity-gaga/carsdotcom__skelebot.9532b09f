@@ -12,6 +12,7 @@ class SaveCommandBuilder():
         self.cmd = cmd + " save"
 
     def set_output(self, filename):
+        """TODO: Implement this function"""
         self.cmd += " -o {}".format(filename)
         return self
 
@@ -73,6 +74,7 @@ class RunCommandBuilder():
         return self
 
     def set_params(self, params):
+        """TODO: Implement this function"""
         self.cmd += " {}".format(params)
         return self
 
@@ -108,6 +110,7 @@ class DockerCommandBuilder():
         return self.cmd
 
     def save(self, image):
+        """TODO: Implement this function"""
         return SaveCommandBuilder(self.cmd, image)
 
     def push(self, image):
