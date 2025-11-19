@@ -27,7 +27,7 @@ class Package(Component):
 
     def __init__(self, path=None, ignores=None):
         """Initialize the class with simple default values for path and ignores"""
-
+        """TODO: Implement this function"""
         self.path = path
         self.ignores = ignores
 
