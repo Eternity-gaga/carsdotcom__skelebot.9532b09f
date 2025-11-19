@@ -113,11 +113,11 @@ def run(config, command, mode, ports, mappings, task, host=None, verbose=False):
 
     return execute(runCMD.build(command), verbose=verbose)
 
-def save(config, filename="image.img", host=None, verbose=False):
+def save(config, filename='image.img', host=None, verbose=False):
     """Save the Image File to the disk"""
-
-    cmd = DockerCommandBuilder(host=host).save(config.getImageName()).set_output(filename).build()
-    return execute(cmd, verbose=verbose)
+    image_name = config.getImageName()
+    save_cmd = DockerCommandBuilder(host=host).save(image_name).set_output(filename)
+    return execute(save_cmd.build(), err_msg="Docker Save Failed", verbose=verbose)
 
 def push(config, host=None, port=None, user=None, tags=None, docker_host=None, verbose=False, omit_latest=False, omit_version=False):
     """Tag with version and latest and push the project Image to the provided Docker Image Host"""
