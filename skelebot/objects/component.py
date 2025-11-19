@@ -14,7 +14,6 @@ class Activation(Enum):
     PROJECT | Available when skelebot is run from inside any project, regardless of config
     ALWAYS  | Always available
     """
-
     EMPTY = 1
     CONFIG = 2
     PROJECT = 3
