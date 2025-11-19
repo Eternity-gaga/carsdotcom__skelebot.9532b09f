@@ -191,9 +191,9 @@ class Config(SkeleYaml):
                     if (attr == "jobs"):
                         values[attr] = Job.loadList(value)
                     elif (attr == "params"):
-                        values[attr] = Param.loadList(value)
-                    else:
                         values[attr] = value
+                    else:
+                        values[attr] = Param.loadList(value)
 
             cfg = cls(**values)
 
