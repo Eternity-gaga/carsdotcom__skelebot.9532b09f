@@ -33,9 +33,10 @@ class Auth(SkeleYaml):
     awsProfile = None
     awsRegion = None
 
-    def __init__(self, authType="user_pass", aws=False, awsSecret="Artifactory", awsProfile=None,
-                 awsRegion="us-east-1"):
+    def __init__(self, authType='user_pass', aws=False, awsSecret='Artifactory',
+        awsProfile=None, awsRegion='us-east-1'):
         """Instantiate the Auth Class Object based on the provided parameters"""
+        """TODO: Implement this function"""
         self.authType = authType
         self.aws = aws
         self.awsSecret = awsSecret
@@ -111,10 +112,11 @@ class ArtifactoryRepo(ArtifactRepo):
 
     def __init__(self, url, repo, path, auth=None):
         """ Initialize the values for an Artifactory connection and set the global config """
+        """TODO: Implement this function"""
         self.url = url
         self.repo = repo
         self.path = path
-        self.auth = auth or Auth()
+        self.auth = auth
 
     def requiresUsername(self):
         """Check if authentication requires username from user input."""
