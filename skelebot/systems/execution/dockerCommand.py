@@ -91,9 +91,6 @@ class DockerCommandBuilder():
 
     def __init__(self, host=None):
         self.cmd = "docker"
-        if host is not None:
-            print("Executing Docker on Host {}".format(host))
-            self.cmd += " -H {}".format(host)
 
     def login(self, hub):
         self.cmd += " login {}".format(hub)

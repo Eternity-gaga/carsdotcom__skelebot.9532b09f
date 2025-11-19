@@ -62,17 +62,21 @@ class Job(SkeleYaml):
         args and params needing to be loaded differently since they are lists of objects that need
         to be instantiated
         """
-
-        cls.validate(config)
-
-        values = {}
-        for attr in config.keys():
-            if attr in list(vars(Job).keys()):
-                if attr == "args":
-                    values[attr] = Arg.loadList(config[attr])
-                elif attr == "params":
-                    values[attr] = Param.loadList(config[attr])
-                else:
-                    values[attr] = config[attr]
-
-        return cls(**values)
+        config = cls.schema.validate(config)
+    
+        args = [Arg.load(arg) for arg in config.get('args', [])]
+        params = [Param.load(param) for param in config.get('params', [])]
+    
+        return cls(
+            name=config['name'],
+            source=config['source'],
+            mode=config.get('mode'),
+            native=config.get('native'),
+            host=config.get('host'),
+            help=config['help'],
+            args=args,
+            params=params,
+            ignores=config.get('ignores', []),
+            mappings=config.get('mappings', []),
+            ports=config.get('ports', [])
+        )
