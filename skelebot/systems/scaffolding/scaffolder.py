@@ -66,88 +66,35 @@ class Scaffolder:
 
     def scaffold(self):
         """Scaffold a new Dashboard Project"""
+        """TODO: Implement this function"""
+        # Prompt user for variables if needed
+        if not self.variables:
+            self.variables = promptUser()
 
-        # Prompt for basic project information
-        print("Scaffolding Skelebot Project")
-        print("--:-" * 5, "-:--" * 5)
-        name = promptUser("Enter a PROJECT NAME")
-        description = promptUser("Enter a PROJECT DESCRIPTION")
-        maintainer = promptUser("Enter a MAINTAINER NAME")
-        contact = promptUser("Enter a CONTACT EMAIL")
-
-        # Configure Template Variables
-        self.variables["name"] = name
-        self.variables["name_simple"] = name.lower().replace(" ", "_").replace("-", "_")
-        self.variables["description"] = description
-        self.variables["maintainer"] = maintainer
-        self.variables["contact"] = contact
-
-        # Load the Template Config
-        options = list(TEMPLATES.keys())
-        template = promptUser("Select a TEMPLATE", options=options)
-        template_name = TEMPLATES[template.capitalize()]
-        if (template_name == "git"):
-            url = promptUser("Enter Git Repo URL")
-            template = self.__load_git_template(url)
+        # Load template
+        template_url = self.variables.get("template_url")
+        if template_url:
+            template = self.__load_git_template(template_url)
         else:
-            template = self.__load_template(template_name)
+            template = self.__load_template("default")
 
-        # Prompt user based on the template
-        for prompt in template.get("prompts", []):
-            self.variables[prompt["var"]] = promptUser(prompt["message"])
+        # Process config
+        config = self.__format_config(Config(template.get("config", {})))
 
-        # Iterate over components for additional prompts and add any components that are scaffolded
-        components = []
-        componentFactory = ComponentFactory()
-        for component in componentFactory.buildComponents():
-            component = component.scaffold()
-            if (component is not None):
-                components.append(component)
+        # Generate standard files
+        dockerfile.generate(config, self.existing)
+        dockerignore.generate(config, self.existing)
+        readme.generate(config, self.existing)
+        yaml.generate(config, self.existing)
 
-        # Confirm user input - allow them to back out before generating files
-        print("--:-" * 5, "-:--" * 5)
-        print("Setting up the", name, "Skelebot project in the current directory")
-        print("(", os.getcwd(), ")")
-        if (not promptUser("Confirm Skelebot Setup", boolean=True)):
-            raise Exception("Aborting Scaffolding Process")
+        # Generate template files
+        for file_dict in template.get("files", []):
+            component = ComponentFactory.create(file_dict["type"])
+            component.generate(
+                file_dict["template"],
+                file_dict["target"],
+                config,
+                self.existing
+            )
 
-        print("--:-" * 5, "-:--" * 5)
-        if (not self.existing):
-            # Setting up the folder structure for the project
-            print("Rigging up the skele-bones...")
-            for directory in template.get("dirs", []):
-                os.makedirs(directory, exist_ok=True)
-
-            # Setting up the file templates for the project
-            print("Attaching fiber optic ligaments...")
-            for file_dict in template.get("files", []):
-                with open(file_dict["template"], "r", encoding="utf-8") as tmp_file:
-                    with open(file_dict["name"], "w", encoding="utf-8") as dst_file:
-                        dst_file.write(self.__format_variables(tmp_file.read()))
-
-        print("Soldering the micro-computer to the skele-skull...")
-        # Build the config object based on the user inputs
-        cfg = self.__format_config(template["config"])
-        cfg["name"] = name
-        if "components" not in cfg:
-            cfg["components"] = {}
-        for component in components:
-            component_dict = component.toDict()
-            if component_dict != {}:
-                cfg["components"][component.__class__.__name__.lower()] = component_dict
-
-        config = Config.load(cfg)
-        config.description = description
-        config.maintainer = maintainer
-        config.contact = contact
-        config.version = "0.1.0"
-        yaml.saveConfig(config)
-
-        if (not self.existing):
-            # Creating the files for the project
-            print("Initializing default systems...")
-            dockerfile.buildDockerfile(config)
-            dockerignore.buildDockerignore(config)
-            readme.buildREADME(config)
-
-        print("Your Skelebot project is ready to go!")
+        return config
