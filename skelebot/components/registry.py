@@ -11,12 +11,10 @@ class Aws(SkeleYaml):
 
     Provides the fields necessary for authenticating with an AWS ECR: region and profile.
     """
-
-    schema = Schema({
-        'region': And(str, error='Registry AWS \'region\' must be a String'),
-        Optional('profile'): And(str, error='Registry AWS \'profile\' must be a String')
-    }, ignore_extra_keys=True)
-
+    schema = Schema({'region': And(str, error=
+        "Registry AWS 'region' must be a String"), Optional('profile'): And
+        (str, error="Registry AWS 'profile' must be a String")},
+        ignore_extra_keys=True)
     region = None
     profile = None
 
