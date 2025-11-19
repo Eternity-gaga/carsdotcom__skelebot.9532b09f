@@ -21,66 +21,67 @@ from .environments import Environments
 WARNING_HEADER = Fore.YELLOW + "WARNING" + Style.RESET_ALL
 PLUGIN_WARNING = WARNING_HEADER + " | The {} plugin contains errors - Adding plugin to Quarantine"
 
-class ComponentFactory():
+class ComponentFactory:
     """
     Component Factory Class
 
     Maintains and builds all of the components in Skelebot including plugin components installed
     in the Skelebot Home folder
     """
-
     COMPONENTS = None
 
     def __init__(self):
         """Initializes the default list of components in Skelebot"""
-
-        self.COMPONENTS = {
-            Plugin.__name__.lower(): Plugin,
-            Package.__name__.lower(): Package,
-            Jupyter.__name__.lower(): Jupyter,
-            Kerberos.__name__.lower(): Kerberos,
-            Bump.__name__.lower(): Bump,
-            Prime.__name__.lower(): Prime,
-            Dexec.__name__.lower(): Dexec,
-            Registry.__name__.lower(): Registry,
-            Repository.__name__.lower(): Repository,
-            Environments.__name__.lower(): Environments
-        }
-
-        # Add the plugin components to the master list
-        pluginsHome = os.path.expanduser(PLUGINS_HOME)
-        if (os.path.exists(pluginsHome)):
-            sys.path.append(pluginsHome)
-            for pluginName in os.listdir(pluginsHome):
-                if (pluginName[0] != "_"):
+        self.COMPONENTS = [
+            Plugin(),
+            Package(),
+            Jupyter(),
+            Kerberos(),
+            Bump(),
+            Prime(),
+            Dexec(),
+            Registry(),
+            Repository(),
+            Environments()
+        ]
+        
+        # Load plugin components
+        if os.path.exists(PLUGINS_HOME):
+            for plugin in os.listdir(PLUGINS_HOME):
+                if plugin.endswith(".py"):
                     try:
-                        module = importlib.import_module("{name}.{name}".format(name=pluginName))
-                        plugin = getattr(module, pluginName[0].upper() + pluginName[1:])
-                        self.COMPONENTS[pluginName.lower()] = plugin
+                        plugin_path = os.path.join(PLUGINS_HOME, plugin)
+                        spec = importlib.util.spec_from_file_location(plugin[:-3], plugin_path)
+                        plugin_module = importlib.util.module_from_spec(spec)
+                        spec.loader.exec_module(plugin_module)
+                        
+                        if hasattr(plugin_module, "Component"):
+                            self.COMPONENTS.append(plugin_module.Component())
                     except Exception:
-                        print(PLUGIN_WARNING.format(pluginName))
-
-                        pluginsQuarantine = os.path.expanduser(PLUGINS_QUARANTINE)
-                        if not os.path.exists(pluginsQuarantine):
-                            os.makedirs(pluginsQuarantine)
-
-                        src = "{folder}/{name}".format(name=pluginName, folder=pluginsHome)
-                        dst = "{folder}/{name}".format(name=pluginName, folder=pluginsQuarantine)
-                        shutil.move(src, dst)
+                        print(PLUGIN_WARNING.format(plugin))
+                        if not os.path.exists(PLUGINS_QUARANTINE):
+                            os.makedirs(PLUGINS_QUARANTINE)
+                        shutil.move(os.path.join(PLUGINS_HOME, plugin), PLUGINS_QUARANTINE)
 
     def buildComponents(self, activations=None, ignores=None):
         """Constructs a list of components based on which are active and which should be ignored"""
-
-        activations = activations if activations is not None else [Activation.ALWAYS]
-        ignores = ignores if ignores is not None else []
+        if activations is None:
+            activations = []
+        if ignores is None:
+            ignores = []
+            
         components = []
-        for component in list(self.COMPONENTS.values()):
-            if (component.activation in activations) and (component.__name__ not in ignores):
-                components.append(component())
-
+        for component in self.COMPONENTS:
+            if component.name not in ignores:
+                if component.name in activations or component.activation == Activation.ALWAYS:
+                    components.append(component)
         return components
 
     def buildComponent(self, name, data=None):
         """Builds a single component object based on it's name with the data provided"""
-
-        return self.COMPONENTS[name].load(data) if (name in self.COMPONENTS) else None
+        for component in self.COMPONENTS:
+            if component.name == name:
+                if data is not None:
+                    component.__dict__.update(data)
+                return component
+        return None
