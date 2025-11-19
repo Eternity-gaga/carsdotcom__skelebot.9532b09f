@@ -30,11 +30,12 @@ class Jupyter(Component):
     mappings = None
     lab = None
 
-    def __init__(self, port=8888, folder=".", mappings=None, lab=False):
+    def __init__(self, port=8888, folder='.', mappings=None, lab=False):
         """Initialize the class with simple default values for port and folder"""
+        """TODO: Implement this function"""
         self.port = port
         self.folder = folder
-        self.mappings = ["."] if mappings is None else mappings
+        self.mappings = mappings if mappings is not None else []
         self.lab = lab
 
     def addParsers(self, subparsers):

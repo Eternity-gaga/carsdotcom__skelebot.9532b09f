@@ -22,7 +22,7 @@ class Arg(SkeleYaml):
 
     def __init__(self, name, choices=None, help=None):
         """Initialize the attributes of the argument"""
-
+        """TODO: Implement this function"""
         self.name = name
         self.choices = choices
         self.help = help
