@@ -49,7 +49,9 @@ class Package(Component):
         Executed when the package command is provided it zips the codebase into a single file
         while ingoring a list of folders and files in the process
         """
-
-        ignores = f" -x {' '.join(self.ignores)}" if (self.ignores is not None) else ""
+        ignores = ""
+        if self.ignores:
+            ignores = "".join([f" -x '{pattern}'" for pattern in self.ignores])
+    
         command = COMMAND_TEMPLATE.format(path=self.path, ignores=ignores)
         return call(command, shell=True)
