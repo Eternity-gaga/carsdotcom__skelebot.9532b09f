@@ -86,32 +86,35 @@ class RunCommandBuilder():
 
         return self.cmd
 
-class DockerCommandBuilder():
+class DockerCommandBuilder:
     cmd = None
 
     def __init__(self, host=None):
+        """Initialize the Docker command builder with optional host"""
         self.cmd = "docker"
-        if host is not None:
-            print("Executing Docker on Host {}".format(host))
-            self.cmd += " -H {}".format(host)
+        if host:
+            self.cmd = "docker -H {}".format(host)
 
     def login(self, hub):
-        self.cmd += " login {}".format(hub)
-        return self.cmd
+        """Create a login command for the specified hub"""
+        return "{} login {}".format(self.cmd, hub)
 
     def build(self, image):
-        self.cmd += " build -t {} .".format(image)
-        return self.cmd
+        """Create a build command for the specified image"""
+        return "{} build -t {}".format(self.cmd, image)
 
     def tag(self, src, image, tag):
-        self.cmd += " tag {src} {image}:{tag}".format(src=src, image=image, tag=tag)
-        return self.cmd
+        """Create a tag command to tag an image"""
+        return "{} tag {} {}:{}".format(self.cmd, src, image, tag)
 
     def save(self, image):
+        """Create a save command builder for the specified image"""
         return SaveCommandBuilder(self.cmd, image)
 
     def push(self, image):
+        """Create a push command builder for the specified image"""
         return PushCommandBuilder(self.cmd, image)
 
     def run(self, image):
+        """Create a run command builder for the specified image"""
         return RunCommandBuilder(self.cmd, image)
