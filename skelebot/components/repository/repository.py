@@ -16,16 +16,13 @@ class Artifact(SkeleYaml):
     Object contained within a list of the artifactory configuration in order to specify the
     artifact files and artifact names
     """
-
-    VERSIONED_NAME = "{prefix}{filename}_v{version}.{ext}"
-    SINGULAR_NAME = "{prefix}{filename}.{ext}"
-
-    schema = Schema({
-        'name': And(str, error="Artifact 'name' must be a String"),
-        'file': And(str, error="Artifact 'file' must be a String"),
-        Optional('singular'): And(bool, error="Artifact 'singular' must be a Boolean"),
-    }, ignore_extra_keys=True)
-
+    VERSIONED_NAME = '{prefix}{filename}_v{version}.{ext}'
+    SINGULAR_NAME = '{prefix}{filename}.{ext}'
+    schema = Schema({'name': And(str, error=
+        "Artifact 'name' must be a String"), 'file': And(str, error=
+        "Artifact 'file' must be a String"), Optional('singular'): And(bool,
+        error="Artifact 'singular' must be a Boolean")}, ignore_extra_keys=True
+        )
     name = None
     file = None
     singular = None
@@ -41,14 +38,18 @@ class Artifact(SkeleYaml):
         Constuct the full versioned filename for the artifact with the given version number
         or without the number if it is a 'singular' artifact instead of a versioned artifact
         """
-        ext = self.file.split(".")[1]
-        ver_name = None
-        prefix = prefix if prefix is not None else ""
-        if (self.singular):
-            ver_name = self.SINGULAR_NAME.format(prefix=prefix, filename=self.name, ext=ext)
+        if prefix is None:
+            prefix = ''
+        
+        # Extract filename and extension from file path
+        file_parts = self.file.split('/')[-1].split('.')
+        filename = '.'.join(file_parts[:-1])
+        ext = file_parts[-1]
+        
+        if self.singular:
+            return self.SINGULAR_NAME.format(prefix=prefix, filename=filename, ext=ext)
         else:
-            ver_name = self.VERSIONED_NAME.format(prefix=prefix, filename=self.name, version=version, ext=ext)
-        return ver_name
+            return self.VERSIONED_NAME.format(prefix=prefix, filename=filename, version=version, ext=ext)
 
 
 class Repository(Component):
