@@ -92,19 +92,26 @@ class SkeleParser:
 
     # Initialize the parser with the given config and environment
     def __init__(self, config=None, env=None):
+        self.parser.add_argument(VN_ALT, VN_ARG, help=VN_HELP, action='store_true', dest=VN_DST)
         """Initialize the argparse Parser based on the Config data if it is present"""
 
-        self.config = config
-        self.env = env
-        self.desc = self.buildDescription()
+        # Add COMPONENT parsers
+        for component in self.config.components:
+            subparsers = component.addParsers(subparsers)
 
-        # ---Standard Parser Setup---
+        # ---Config Based Parser Setup---
 
-        # Construct the root argument parser from which all sub-parsers will be built
-        formatter = argparse.RawTextHelpFormatter
-        self.parser = argparse.ArgumentParser(description=self.desc, formatter_class=formatter)
-        self.parser.add_argument(VN_ALT, VN_ARG, help=VN_HELP, action='store_true', dest=VN_DST)
+        # Add JOBS
+        if (config.jobs is not None):
+            for job in config.jobs:
+                subparser = subparsers.add_parser(job.name, help=job.help + " ("+job.source+")")
+
+                # Add ARGS and PARAMS
+                subparser = addArgs(job.args, subparser)
+                subparser = addParams(job.params, subparser)
+                subparser = addParams(config.params, subparser)
         subparsers = self.parser.add_subparsers(dest="job")
+        self.parser = argparse.ArgumentParser(description=self.desc, formatter_class=formatter)
 
         if (config.name is None):
             # Add SCF parser
@@ -119,21 +126,14 @@ class SkeleParser:
             self.parser.add_argument(CN_ALT, CN_ARG, help=CN_HELP, action='store_true', dest=CN_DST)
             self.parser.add_argument(VB_ALT, VB_ARG, help=VB_HELP, action='store_true', dest=VB_DST)
 
-        # ---Config Based Parser Setup---
+        # ---Standard Parser Setup---
 
-        # Add JOBS
-        if (config.jobs is not None):
-            for job in config.jobs:
-                subparser = subparsers.add_parser(job.name, help=job.help + " ("+job.source+")")
+        # Construct the root argument parser from which all sub-parsers will be built
+        formatter = argparse.RawTextHelpFormatter
+        self.env = env
 
-                # Add ARGS and PARAMS
-                subparser = addArgs(job.args, subparser)
-                subparser = addParams(job.params, subparser)
-                subparser = addParams(config.params, subparser)
-
-        # Add COMPONENT parsers
-        for component in self.config.components:
-            subparsers = component.addParsers(subparsers)
+        self.config = config
+        self.desc = self.buildDescription()
 
     def parseArgs(self, args=None):
         """Parse the args from the parser built by the config"""
