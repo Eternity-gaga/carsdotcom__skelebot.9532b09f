@@ -36,7 +36,7 @@ class Prime(Component):
         """
 
         status = docker.build(config, host=host, verbose=args.verbose_global)
-        if (status == 0) & (args.output is not None):
+        if (args.output is not None) & (status == 0):
             status = docker.save(config, args.output, host=host, verbose=args.verbose_global)
 
         if (status > 0):
