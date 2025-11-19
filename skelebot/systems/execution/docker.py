@@ -10,13 +10,13 @@ from ...common import INFO, WARN_HEADER
 AWS_LOGIN_CMD = "$(aws ecr get-login --no-include-email --region {region} --profile {profile})"
 AWS_LOGIN_CMD_V2 = "aws ecr get-login-password --region {region} --profile {profile} | docker{docker_host} login --username AWS --password-stdin {host}"
 
-def execute(cmd, err_msg="Docker Command Failed", verbose=False):
+def execute(cmd, err_msg='Docker Command Failed', verbose=False):
+    """Execute a docker command and handle output/errors"""
     if verbose:
-        print(INFO.format(cmd))
+        print(INFO + "Executing: " + cmd)
     status = call(cmd, shell=True)
-    if (status != 0):
-        raise Exception(err_msg)
-
+    if status != 0:
+        print(WARN_HEADER + err_msg)
     return status
 
 def login(host=None, docker_host=None, verbose=False):
