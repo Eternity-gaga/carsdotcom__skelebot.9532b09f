@@ -154,15 +154,3 @@ class Repository(Component):
 
         # Obtain the configured artifact repository
         artifactRepo = self.s3 if self.s3 is not None else self.artifactory
-
-        # Obtain the artifact(s) that matches the provided name
-        for artifact in self.artifacts:
-            if ((args.artifact == artifact.name) | (args.artifact == "ALL")):
-
-                # Push or Pull the Artifact
-                if (args.job == "push"): # Push from Disk to Repo
-                    print("Pushing version {version} of {artifact}".format(version=config.version, artifact=artifact.name))
-                    artifactRepo.push(artifact, config.version, args.force, user, token, args.prefix)
-                elif (args.job == "pull"): # Pull from Repo to Disk
-                    print("Pulling version {version} of {artifact}".format(version=args.version, artifact=artifact.name))
-                    artifactRepo.pull(artifact, args.version, config.version, args.override, user, token)
