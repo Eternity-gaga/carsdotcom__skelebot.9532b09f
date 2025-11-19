@@ -42,8 +42,9 @@ def loadVersion():
 
 def saveVersion(version):
     """Overwrite the version number in the VERSION file with a new version"""
-
-    with open(VERSION_PATH.format(path=os.getcwd()), "w", encoding="utf-8") as file:
+    """TODO: Implement this function"""
+    versionFile = VERSION_PATH.format(path=os.getcwd())
+    with open(versionFile, "w", encoding="utf-8") as file:
         file.write(version)
 
 def readYaml(env=None):
