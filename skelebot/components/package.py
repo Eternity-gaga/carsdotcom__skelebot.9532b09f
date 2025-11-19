@@ -37,10 +37,20 @@ class Package(Component):
 
         Adds a parser for the package command that zips up the codebase
         """
-
-        helpMessage = HELP_TEMPLATE.format(path=self.path)
-        subparsers.add_parser("package", help=helpMessage)
-        return subparsers
+        package_parser = subparsers.add_parser(
+            'package',
+            help=HELP_TEMPLATE.format(path=self.path if self.path else 'path/to/package.zip')
+        )
+        package_parser.add_argument(
+            'path',
+            help='Path where the package zip file should be created'
+        )
+        package_parser.add_argument(
+            '--ignores',
+            nargs='+',
+            help='List of files/directories to ignore when packaging'
+        )
+        package_parser.set_defaults(execute=self.execute)
 
     def execute(self, config, args, host=None):
         """
