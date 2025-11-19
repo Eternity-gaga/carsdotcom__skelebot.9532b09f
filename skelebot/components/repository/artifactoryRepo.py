@@ -100,30 +100,6 @@ class ArtifactoryRepo(ArtifactRepo):
     path = None
     auth = None
 
-    @classmethod
-    def load(cls, config):
-        """Instantiate the Artifactory Auth Class Object if it is present"""
-
-        cls.validate(config)
-        auth = Auth.load(config.get("auth", {}))
-
-        return cls(config.get("url"), config.get("repo"), config.get("path"), auth)
-
-    def __init__(self, url, repo, path, auth=None):
-        """ Initialize the values for an Artifactory connection and set the global config """
-        self.url = url
-        self.repo = repo
-        self.path = path
-        self.auth = auth or Auth()
-
-    def requiresUsername(self):
-        """Check if authentication requires username from user input."""
-        return (not self.auth.aws) and (self.auth.authType == "user_pass")
-
-    def requiresToken(self):
-        """Check if authentication requires password/token/apikey from user input."""
-        return (not self.auth.aws)
-
     def getLatestCompatibleVersion(self, artifact, currentVersion, creds):
         """ Search for the latest compatible version for the provided version number """
 
@@ -150,28 +126,29 @@ class ArtifactoryRepo(ArtifactRepo):
 
         return version
 
-    def push(self, artifact, version, force=False, user=None, token=None, prefix=None):
-        """ Push the artifact with the given version number to Artifactory """
+    def requiresToken(self):
+        """Check if authentication requires password/token/apikey from user input."""
+        return (not self.auth.aws)
 
-        creds = self.auth.getCredentials(user=user, token=token)
+    def requiresUsername(self):
+        """Check if authentication requires username from user input."""
+        return (not self.auth.aws) and (self.auth.authType == "user_pass")
 
-        artifactName = artifact.getVersionedName(version, prefix=prefix)
-        url = ARTIFACT_PATH.format(url=self.url, repo=self.repo, path=self.path, file=artifactName)
-        path = artifactory.ArtifactoryPath(url, **creds)
+    def __init__(self, url, repo, path, auth=None):
+        """ Initialize the values for an Artifactory connection and set the global config """
+        self.url = url
+        self.repo = repo
+        self.path = path
+        self.auth = auth or Auth()
 
-        # Error and exit if artifact already exists and we are not forcing an override
-        if (not force) and (path.exists()):
-            raise RuntimeError(self.ERROR_ALREADY_PUSHED)
+    @classmethod
+    def load(cls, config):
+        """Instantiate the Artifactory Auth Class Object if it is present"""
 
-        # Push the artifact to the path in Artifactory
-        print("Deploying {file} to {url}".format(file=artifactName, url=url))
-        shutil.copyfile(artifact.file, artifactName)
-        try:
-            path.deploy_file(artifactName)
-            os.remove(artifactName)
-        except:
-            os.remove(artifactName)
-            raise
+        cls.validate(config)
+        auth = Auth.load(config.get("auth", {}))
+
+        return cls(config.get("url"), config.get("repo"), config.get("path"), auth)
 
     def pull(self, artifact, version, currentVersion=None, override=False, user=None, token=None):
         """ Pull the artifact with the given version number (or LATEST) from Artifactory """
@@ -195,3 +172,26 @@ class ArtifactoryRepo(ArtifactRepo):
                     out.write(fd.read())
         else:
             print("Artifact Not Found: {url}".format(url=url))
+
+    def push(self, artifact, version, force=False, user=None, token=None, prefix=None):
+        """ Push the artifact with the given version number to Artifactory """
+
+        creds = self.auth.getCredentials(user=user, token=token)
+
+        artifactName = artifact.getVersionedName(version, prefix=prefix)
+        url = ARTIFACT_PATH.format(url=self.url, repo=self.repo, path=self.path, file=artifactName)
+        path = artifactory.ArtifactoryPath(url, **creds)
+
+        # Error and exit if artifact already exists and we are not forcing an override
+        if (not force) and (path.exists()):
+            raise RuntimeError(self.ERROR_ALREADY_PUSHED)
+
+        # Push the artifact to the path in Artifactory
+        print("Deploying {file} to {url}".format(file=artifactName, url=url))
+        shutil.copyfile(artifact.file, artifactName)
+        try:
+            path.deploy_file(artifactName)
+            os.remove(artifactName)
+        except:
+            os.remove(artifactName)
+            raise
