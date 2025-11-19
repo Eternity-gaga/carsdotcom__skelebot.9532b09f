@@ -50,4 +50,4 @@ class Bump(Component):
         version = ".".join(mmp)
         yaml.saveVersion(version)
 
-        print("Bumped " + version + " version. v" + oldVersion + " -> v" + version)
+        print("Bumped " + version + oldVersion + " -> v" + version)
