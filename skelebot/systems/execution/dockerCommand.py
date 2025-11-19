@@ -111,6 +111,7 @@ class DockerCommandBuilder():
         return SaveCommandBuilder(self.cmd, image)
 
     def push(self, image):
+        """TODO: Implement this function"""
         return PushCommandBuilder(self.cmd, image)
 
     def run(self, image):
