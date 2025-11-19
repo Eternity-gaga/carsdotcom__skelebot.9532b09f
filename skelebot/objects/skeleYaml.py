@@ -33,9 +33,19 @@ class SkeleYaml():
     @classmethod
     def validate(cls, config):
         """Executes the schema validation based on the defined Schema for the implemented class"""
-
-        if cls.schema is not None:
-            cls.schema.validate(config)
+        """TODO: Implement this function"""
+        if cls.schema is None:
+            return
+    
+        if not isinstance(config, dict):
+            raise ValueError("Config must be a dictionary")
+    
+        for field_name, field_type in cls.schema.items():
+            if field_name not in config:
+                raise ValueError(f"Missing required field: {field_name}")
+        
+            if not isinstance(config[field_name], field_type):
+                raise ValueError(f"Field '{field_name}' must be of type {field_type.__name__}")
 
     def toDict(self):
         """Convert the object attributes into a Dict structure that is ready for YAML generation"""
