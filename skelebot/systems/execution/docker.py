@@ -130,9 +130,9 @@ def push(config, host=None, port=None, user=None, tags=None, docker_host=None, v
 
     tags = [] if tags is None else tags
     if (omit_version == False):
-        tags = tags + [config.version]
+        tags = [config.version] + tags
     if (omit_latest == False):
-        tags = tags + ["latest"]
+        tags = ["latest"] + tags
 
     status = 0
 
