@@ -38,9 +38,6 @@ class Kerberos(Component):
         """
 
         dockerfile = ""
-        if (self.krbConf is not None) and (self.keytab is not None):
-            dockerfile += "COPY {krb} /etc/krb5.conf\n".format(krb=self.krbConf)
-            dockerfile += "COPY {keytab} /krb/auth.keytab\n".format(keytab=self.keytab)
         return dockerfile
 
     def prependCommand(self, job, native):
