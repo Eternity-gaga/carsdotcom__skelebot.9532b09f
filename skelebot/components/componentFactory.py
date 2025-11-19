@@ -53,20 +53,7 @@ class ComponentFactory():
             sys.path.append(pluginsHome)
             for pluginName in os.listdir(pluginsHome):
                 if (pluginName[0] != "_"):
-                    try:
-                        module = importlib.import_module("{name}.{name}".format(name=pluginName))
-                        plugin = getattr(module, pluginName[0].upper() + pluginName[1:])
-                        self.COMPONENTS[pluginName.lower()] = plugin
-                    except Exception:
-                        print(PLUGIN_WARNING.format(pluginName))
-
-                        pluginsQuarantine = os.path.expanduser(PLUGINS_QUARANTINE)
-                        if not os.path.exists(pluginsQuarantine):
-                            os.makedirs(pluginsQuarantine)
-
-                        src = "{folder}/{name}".format(name=pluginName, folder=pluginsHome)
-                        dst = "{folder}/{name}".format(name=pluginName, folder=pluginsQuarantine)
-                        shutil.move(src, dst)
+                    pass
 
     def buildComponents(self, activations=None, ignores=None):
         """Constructs a list of components based on which are active and which should be ignored"""
