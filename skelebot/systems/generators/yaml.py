@@ -58,9 +58,7 @@ def readYaml(env=None):
             if (env is not None):
                 envFile = ENV_FILE_PATH.format(path=cwd, env=env)
                 if os.path.isfile(envFile):
-                    with open(envFile, "r", encoding="utf-8") as stream:
-                        overrideYaml = yaml.load(stream, Loader=yaml.FullLoader)
-                        yamlData = override(yamlData, overrideYaml)
+                    pass
                 else:
                     raise RuntimeError("Environment Not Found")
 
