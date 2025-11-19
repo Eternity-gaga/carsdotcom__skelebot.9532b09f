@@ -86,11 +86,6 @@ class Scaffolder:
         options = list(TEMPLATES.keys())
         template = promptUser("Select a TEMPLATE", options=options)
         template_name = TEMPLATES[template.capitalize()]
-        if (template_name == "git"):
-            url = promptUser("Enter Git Repo URL")
-            template = self.__load_git_template(url)
-        else:
-            template = self.__load_template(template_name)
 
         # Prompt user based on the template
         for prompt in template.get("prompts", []):
