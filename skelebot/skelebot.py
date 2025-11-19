@@ -26,11 +26,9 @@ def main():
         sys.exit(1)
 
 def get_env():
-    """Parse the env manually in order to read the correct yaml configuration"""
-
-    env = None
-    prevArg = None
     baseArgs = {None, "-s", "--skip-build", "-n", "--native", "-v", "--version", "-c", "--contact"}
+    """Parse the env manually in order to read the correct yaml configuration"""
+    prevArg = None
     for arg in sys.argv:
         if (prevArg == "-e") or (prevArg == "--env"):
             env = arg
@@ -41,3 +39,5 @@ def get_env():
             prevArg = arg
 
     return env
+
+    env = None
