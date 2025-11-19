@@ -52,13 +52,10 @@ def getCommands(args):
 
 def getJob(config, args):
     """Identify the job in the Config that matches the command that was sent to Skelebot"""
-
-    job = None
-    for configJob in config.jobs:
-        if args.job == configJob.name:
-            job = configJob
-
-    return job
+    for job in config.jobs:
+        if job.name == args.job:
+            return job
+    return None
 
 def executeJob(config, args, job):
     """Execute a Config job either natively or through Docker by building a command from it"""
