@@ -173,25 +173,36 @@ class ArtifactoryRepo(ArtifactRepo):
             os.remove(artifactName)
             raise
 
-    def pull(self, artifact, version, currentVersion=None, override=False, user=None, token=None):
+    def pull(self, artifact, version, currentVersion=None, override=False, user
+        =None, token=None):
         """ Pull the artifact with the given version number (or LATEST) from Artifactory """
-
         creds = self.auth.getCredentials(user=user, token=token)
 
-        # Find Latest Compatible Version or Use Provided Version Number if the artifact is not 'singular'
-        version = version if (version != "LATEST" or artifact.singular == True) else self.getLatestCompatibleVersion(artifact, currentVersion, creds)
+        # Handle LATEST version case
+        if version == "LATEST":
+            if currentVersion is None:
+                raise RuntimeError("currentVersion must be provided when version is LATEST")
+            version = self.getLatestCompatibleVersion(artifact, currentVersion, creds)
 
-        # Construct the Artifactory URL for the specified Artifact
         artifactName = artifact.getVersionedName(version)
         url = ARTIFACT_PATH.format(url=self.url, repo=self.repo, path=self.path, file=artifactName)
         path = artifactory.ArtifactoryPath(url, **creds)
 
-        # Download Artifact from Artifactory and save it to the disk
-        if (path.exists()):
-            print("Pulling {file} from {url}".format(file=artifactName, url=url))
-            with path.open() as fd:
-                dest = artifact.file if (override) else artifactName
-                with open(dest, "wb") as out:
-                    out.write(fd.read())
-        else:
-            print("Artifact Not Found: {url}".format(url=url))
+        # Check if artifact exists in Artifactory
+        if not path.exists():
+            raise RuntimeError(self.ERROR_NOT_FOUND)
+
+        # Check if local file exists and handle override
+        if os.path.exists(artifact.file) and not override:
+            raise RuntimeError(self.ERROR_ALREADY_EXISTS)
+
+        # Download the artifact
+        print("Downloading {file} from {url}".format(file=artifactName, url=url))
+        try:
+            with path.open() as f:
+                with open(artifact.file, 'wb') as out:
+                    shutil.copyfileobj(f, out)
+        except Exception as e:
+            if os.path.exists(artifact.file):
+                os.remove(artifact.file)
+            raise RuntimeError(f"Failed to download artifact: {str(e)}")
