@@ -124,7 +124,7 @@ class SkeleParser:
         # Add JOBS
         if (config.jobs is not None):
             for job in config.jobs:
-                subparser = subparsers.add_parser(job.name, help=job.help + " ("+job.source+")")
+                subparser = subparsers.add_parser(job.name, help=job.help+job.source+")")
 
                 # Add ARGS and PARAMS
                 subparser = addArgs(job.args, subparser)
