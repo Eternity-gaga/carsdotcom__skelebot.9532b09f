@@ -35,13 +35,16 @@ class Dexec(Component):
         Executes when the exec command is provided and runs the container with the /bin/bash
         command in order to provide access to the user
         """
-
-        mappings = []
-        if (args.map):
-            mappings.append(".")
-
-        docker.build(config, host=host, verbose=args.verbose_global)
-        docker.run(
-            config, "/bin/bash", "it", [], mappings, "exec", host=host,
-            verbose=args.verbose_global
-        )
+        # Get the working directory from config
+        working_dir = config.get("workingDir", ".")
+    
+        # Prepare the docker exec command
+        cmd = ["exec", "-it", config["name"], "/bin/bash"]
+    
+        # Add volume mapping if requested
+        if args.map:
+            cmd = ["run", "--rm", "-it", "-v", f"{working_dir}:{working_dir}", 
+                   "-w", working_dir, config["image"], "/bin/bash"]
+    
+        # Execute the docker command
+        docker(cmd)
