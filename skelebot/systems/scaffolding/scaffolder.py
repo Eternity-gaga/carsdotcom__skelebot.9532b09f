@@ -45,20 +45,19 @@ class Scaffolder:
         return self.__load_template(template_name)
 
     def __load_template(self, name):
-        template = None
-
-        path = TEMPLATE_PATH.format(name=name)
-        path = os.path.join(os.path.dirname(__file__), path)
-        with open(f"{path}/template.yaml", "r", encoding="utf-8") as yaml_file:
-            yaml_text = self.__format_variables(yaml_file.read())
-            template = pyyaml.load(yaml_text, Loader=pyyaml.FullLoader)
-
-        # Update file paths in the template
-        for file_dict in template.get("files", []):
-            file_path = file_dict["template"]
-            file_dict["template"] = f"{path}/{file_path}"
-
-        return template
+        """Load a template configuration from a YAML file
+    
+        Args:
+            name (str): The name of the template to load
+        
+        Returns:
+            dict: The parsed template configuration
+        """
+        template_path = TEMPLATE_PATH.format(name=name)
+        template_path = os.path.join(os.path.dirname(__file__), template_path)
+    
+        with open(template_path, 'r', encoding='utf-8') as template_file:
+            return pyyaml.safe_load(template_file)
 
     def __init__(self, existing=True):
         self.existing = existing
