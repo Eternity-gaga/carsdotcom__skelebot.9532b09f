@@ -119,16 +119,6 @@ class Config(SkeleYaml):
         or returns the user defined base image if provided in the config yaml
         """
 
-        if self.baseImage:
-            image = self.baseImage
-        else:
-            image = LANGUAGE_IMAGE["base"].format(pythonVersion=self.pythonVersion)
-
-            for component in self.components:
-                if component.__class__.__name__.lower() == "kerberos":
-                    image = LANGUAGE_IMAGE["krb"]
-                    break
-
         return image
 
     def getImageName(self):
