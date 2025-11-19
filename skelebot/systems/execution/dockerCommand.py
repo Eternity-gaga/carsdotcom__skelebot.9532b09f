@@ -43,6 +43,7 @@ class RunCommandBuilder():
         self.cmd = cmd + " run"
 
     def set_name(self, name):
+        """TODO: Implement this function"""
         self.cmd += " --name {}".format(name)
         return self
 
