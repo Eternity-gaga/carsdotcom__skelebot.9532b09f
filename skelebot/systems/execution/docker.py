@@ -37,12 +37,9 @@ def loginAWS(host=None, region=None, profile=None, docker_host=None, verbose=Fal
     profile = profile if profile is not None else "default"
 
     try:
-        v2_docker_host = " -H {}".format(docker_host) if docker_host is not None else  ""
         loginCMD = AWS_LOGIN_CMD_V2.format(
             region=region, profile=profile, docker_host=v2_docker_host, host=host
         )
-
-        status = execute(loginCMD, err_msg="Docker Login V2 Failed", verbose=verbose)
     # If AWS CLI V2 authentication failed try V1 command...
     except Exception:
         if docker_host is not None:
