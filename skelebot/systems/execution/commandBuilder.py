@@ -55,21 +55,14 @@ def buildArgs(argParams, args):
 
 def buildParams(jobParams, args):
     """Build the list of parameters that are passed through to the command"""
-
     paramString = ""
     if (jobParams is not None):
         for param in jobParams:
-            dash_prefix = '--' if len(param.name) > 1 else '-'
-            value = args.get(param.name.replace("-", "_"), param.default)
+            value = args.get(param.name.replace("-", "_"))
             if (isinstance(value, str)):
                 value = f"'{value}'" if (" " in value) else value
 
-            if (param.accepts == "boolean"):
-                if (value):
-                    paramString += " {dash_prefix}{name}".format(dash_prefix=dash_prefix, name=param.name)
-            elif (value is not None):
-                if (param.accepts == "list"):
-                    value = " ".join(map(str, value))
-                paramString += " {dash_prefix}{name} {value}".format(dash_prefix=dash_prefix, name=param.name, value=value)
+            if (value is not None):
+                paramString += " {param} {value}".format(param=param.name, value=value)
 
     return paramString
