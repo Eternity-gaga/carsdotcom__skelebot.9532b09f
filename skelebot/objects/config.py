@@ -152,30 +152,19 @@ class Config(SkeleYaml):
         components for the project based on the active component list and each components'
         Activation attribute
         """
-
-        componentFactory = ComponentFactory()
-        if (config is None):
-            # Build the default components for a non-skelebot project
-            defaultActivations = [Activation.EMPTY, Activation.ALWAYS]
-            self.components = componentFactory.buildComponents(defaultActivations)
-        else:
-            # Build the components that are defined in the config yaml data
-            compNames = []
-            components = []
-            if ("components" in config):
-                configComps = config["components"]
-                for compName in configComps:
-                    # Ensures that artifactory component is not loaded if repository is present
-                    if ("repository" not in configComps) or (compName != "artifactory"):
-                        component = componentFactory.buildComponent(compName, configComps[compName])
-                        if (component is not None):
-                            components.append(component)
-                            compNames.append(component.__class__.__name__)
-
-            # Build the additonal components that are active without configuration data
-            activations = [Activation.PROJECT, Activation.ALWAYS]
-            components.extend(componentFactory.buildComponents(activations, ignores=compNames))
-            self.components = components
+        if config is not None and 'components' in config:
+            components_config = config['components']
+            for component_name, component_config in components_config.items():
+                component = ComponentFactory.build(component_name)
+                if isinstance(component_config, dict):
+                    if 'active' in component_config:
+                        component.activation = Activation.ALWAYS if component_config['active'] else Activation.NEVER
+                    component.loadConfig(component_config)
+                elif isinstance(component_config, bool):
+                    component.activation = Activation.ALWAYS if component_config else Activation.NEVER
+            
+                if component.activation != Activation.NEVER:
+                    self.components.append(component)
 
     @classmethod
     def load(cls, config):
