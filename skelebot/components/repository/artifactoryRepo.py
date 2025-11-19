@@ -120,10 +120,6 @@ class ArtifactoryRepo(ArtifactRepo):
         """Check if authentication requires username from user input."""
         return (not self.auth.aws) and (self.auth.authType == "user_pass")
 
-    def requiresToken(self):
-        """Check if authentication requires password/token/apikey from user input."""
-        return (not self.auth.aws)
-
     def getLatestCompatibleVersion(self, artifact, currentVersion, creds):
         """ Search for the latest compatible version for the provided version number """
 
