@@ -61,7 +61,9 @@ class RunCommandBuilder():
         return self
 
     def set_mode(self, mode):
-        self.cmd += " -{}".format(mode)
+        """TODO: Implement this function"""
+        if mode.lower() == "detach" or mode.lower() == "background":
+            self.cmd += " -d"
         return self
 
     def set_port(self, port):
