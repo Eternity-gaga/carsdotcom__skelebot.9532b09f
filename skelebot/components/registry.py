@@ -88,22 +88,51 @@ class Registry(Component):
         Executes when the publish command is provided and prompts for username and password before
         building the project's Docker Image and pushing it to the defined registry.
         """
-
-        # Login to the registry
-        if self.aws is not None:
-            docker.loginAWS(
-                self.host, self.aws.region, self.aws.profile, docker_host=host,
-                verbose=args.verbose_global
-            )
-        else:
-            docker.login(host=self.host, docker_host=host, verbose=args.verbose_global)
-
-        # Build and Push with the different tags (LATEST and VERSION default)
-        if (not args.skip_build_global):
-            docker.build(config, host=host, verbose=args.verbose_global)
-
-        docker.push(
-            config, self.host, self.port, self.user, tags=args.tags,
-            docker_host=host, verbose=args.verbose_global, omit_latest=args.omit_latest,
-            omit_version=args.omit_version
-        )
+        # Get project name and version from config
+        project = config["project"]["name"]
+        version = config["project"]["version"]
+    
+        # Determine registry host
+        registry_host = self.host or "docker.io"
+        if self.port:
+            registry_host = f"{registry_host}:{self.port}"
+    
+        # Prepare image name with registry and user prefix
+        image_user = self.user or ""
+        if image_user:
+            image_user += "/"
+        image_name = f"{registry_host}/{image_user}{project}"
+    
+        # Prepare tags
+        tags = []
+        if not args.omit_version:
+            tags.append(version)
+        if not args.omit_latest:
+            tags.append("latest")
+        if args.tags:
+            tags.extend(args.tags)
+    
+        # Handle AWS ECR authentication if configured
+        if self.aws:
+            # Authenticate with AWS ECR
+            aws_cmd = f"ecr get-login-password --region {self.aws.region}"
+            if self.aws.profile:
+                aws_cmd += f" --profile {self.aws.profile}"
+        
+            password = docker.execute(aws_cmd, capture=True)
+            docker.execute(f"login --username AWS --password-stdin {registry_host}", input=password)
+        elif self.user:
+            # For standard registry, prompt for password if user is specified
+            import getpass
+            password = getpass.getpass(f"Password for {self.user}: ")
+            docker.execute(f"login --username {self.user} --password-stdin {registry_host}", input=password)
+    
+        # Build and push each tag
+        for tag in tags:
+            full_tag = f"{image_name}:{tag}"
+            docker.execute(f"build -t {full_tag} .")
+            docker.execute(f"push {full_tag}")
+    
+        # Logout from registry if we logged in
+        if self.user or self.aws:
+            docker.execute(f"logout {registry_host}")
