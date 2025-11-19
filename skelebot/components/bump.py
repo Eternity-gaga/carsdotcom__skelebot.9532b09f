@@ -15,7 +15,7 @@ class Bump(Component):
     Versioning standards with the 'bump' command
     """
     activation = Activation.PROJECT
-    commands = ["bump"]
+    commands = ['bump']
 
     def addParsers(self, subparsers):
         """
@@ -24,14 +24,12 @@ class Bump(Component):
         Adds a parser for the bump command that takes in a single argument called version to define
         whether it should bump the major, minor, or patch version of the project
         """
-
-        helpMessage = "Bump the skelebot.yaml project version"
-        argHelp = "Select the version number that should be bumped"
-
-        parser = subparsers.add_parser("bump", help=helpMessage)
-        parser.add_argument("version", help=argHelp, choices=[MAJOR, MINOR, PATCH])
-
-        return subparsers
+        parser = subparsers.add_parser('bump', help='Bump project version')
+        parser.add_argument(
+            'version',
+            choices=[MAJOR, MINOR, PATCH],
+            help='Version component to bump (major, minor, or patch)'
+        )
 
     def execute(self, config, args, host=None):
         """
@@ -40,14 +38,23 @@ class Bump(Component):
         Executes when the bump command is provided and bumps either the major, minor, or patch
         version of the project depending on which was provided in the command
         """
-
-        oldVersion = config.version
-        version = args.version
-        mmp = oldVersion.split(".")
-        mmp[0] = str(int(mmp[0])+1) if version == MAJOR else mmp[0]
-        mmp[1] = str(int(mmp[1])+1) if version == MINOR else (mmp[1] if version == PATCH else "0")
-        mmp[2] = str(int(mmp[2])+1) if version == PATCH else "0"
-        version = ".".join(mmp)
-        yaml.saveVersion(version)
-
-        print("Bumped " + version + " version. v" + oldVersion + " -> v" + version)
+        current_version = config.get('version', '0.0.0')
+        major, minor, patch = map(int, current_version.split('.'))
+        
+        if args.version == MAJOR:
+            major += 1
+            minor = 0
+            patch = 0
+        elif args.version == MINOR:
+            minor += 1
+            patch = 0
+        elif args.version == PATCH:
+            patch += 1
+            
+        new_version = f"{major}.{minor}.{patch}"
+        config['version'] = new_version
+        
+        if host:
+            host.echo(f"Version bumped from {current_version} to {new_version}")
+        
+        return config
