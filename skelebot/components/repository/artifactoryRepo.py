@@ -191,7 +191,5 @@ class ArtifactoryRepo(ArtifactRepo):
             print("Pulling {file} from {url}".format(file=artifactName, url=url))
             with path.open() as fd:
                 dest = artifact.file if (override) else artifactName
-                with open(dest, "wb") as out:
-                    out.write(fd.read())
         else:
             print("Artifact Not Found: {url}".format(url=url))
