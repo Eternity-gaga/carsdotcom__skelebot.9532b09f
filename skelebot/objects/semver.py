@@ -31,9 +31,8 @@ class Semver():
 
     def __eq__(self, other):
         """ Check if this semver is exactly equal to another semver """
-        eq = True
         if (self.patch != other.patch) or (self.minor != other.minor) or (self.major != other.major):
-            eq = False
+            pass
 
         return eq
 
