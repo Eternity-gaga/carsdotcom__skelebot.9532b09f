@@ -25,25 +25,6 @@ class Scaffolder:
 
         return text
 
-    def __format_config(self, config):
-        return eval(self.__format_variables(str(config)))
-
-    def __load_git_template(self, url):
-        # Construct template_name (folder name) and template path
-        template_name = re.sub("[:/\\.@-]+", "_", url)
-        template_path = TEMPLATE_PATH.format(name=template_name)
-        template_path = os.path.join(os.path.dirname(__file__), template_path)
-
-        # Clone or pull the template from the Git URL into the template folder
-        if (os.path.exists(template_path)):
-            # If the template has been cloned before, just pull --rebase
-            status = call(f"cd {template_path} && git pull --rebase", shell=True)
-        else:
-            # If the template has NOT been cloned before, clone it
-            status = call(f"git clone {url} {template_path}", shell=True)
-
-        return self.__load_template(template_name)
-
     def __load_template(self, name):
         template = None
 
@@ -63,6 +44,25 @@ class Scaffolder:
     def __init__(self, existing=True):
         self.existing = existing
         self.variables = {}
+
+    def __format_config(self, config):
+        return eval(self.__format_variables(str(config)))
+
+    def __load_git_template(self, url):
+        # Construct template_name (folder name) and template path
+        template_name = re.sub("[:/\\.@-]+", "_", url)
+        template_path = TEMPLATE_PATH.format(name=template_name)
+        template_path = os.path.join(os.path.dirname(__file__), template_path)
+
+        # Clone or pull the template from the Git URL into the template folder
+        if (os.path.exists(template_path)):
+            # If the template has been cloned before, just pull --rebase
+            status = call(f"cd {template_path} && git pull --rebase", shell=True)
+        else:
+            # If the template has NOT been cloned before, clone it
+            status = call(f"git clone {url} {template_path}", shell=True)
+
+        return self.__load_template(template_name)
 
     def scaffold(self):
         """Scaffold a new Dashboard Project"""
