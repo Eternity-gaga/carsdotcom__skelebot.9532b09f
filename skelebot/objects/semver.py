@@ -10,13 +10,6 @@ class Semver():
     minor = None
     patch = None
 
-    def __init__(self, version):
-        """ Initialize the Major, Minor, and Patch numbers of a semantic version number """
-        parts = version.split(".")
-        self.major = int(parts[0])
-        self.minor = int(parts[1])
-        self.patch = int(parts[2])
-
     def __str__(self):
         """ When converting to a String the format should read as major.minor.patch """
         return "{maj}.{min}.{pat}".format(maj=self.major, min=self.minor, pat=self.patch)
