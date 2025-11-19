@@ -123,13 +123,7 @@ class SkeleParser:
 
         # Add JOBS
         if (config.jobs is not None):
-            for job in config.jobs:
-                subparser = subparsers.add_parser(job.name, help=job.help + " ("+job.source+")")
-
-                # Add ARGS and PARAMS
-                subparser = addArgs(job.args, subparser)
-                subparser = addParams(job.params, subparser)
-                subparser = addParams(config.params, subparser)
+            pass
 
         # Add COMPONENT parsers
         for component in self.config.components:
