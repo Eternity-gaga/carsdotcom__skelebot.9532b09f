@@ -70,22 +70,16 @@ class Config(SkeleYaml):
 
         self.name = name
         self.env = env
-        self.description = description
         self.version = version
         self.maintainer = maintainer
         self.contact = contact
-        self.host = host
-        self.baseImage = baseImage
         self.timezone = timezone
         self.primaryJob = primaryJob
         self.primaryExe = primaryExe.upper() if primaryExe is not None else "CMD"
-        self.ephemeral = ephemeral
         self.dependencies = dependencies if dependencies is not None else []
-        self.ignores = ignores if ignores is not None else []
         self.jobs = jobs if jobs is not None else []
         self.ports = ports if ports is not None else []
         self.components = components if components is not None else []
-        self.params = params if params is not None else []
         self.commands = commands if commands is not None else []
         self.pythonVersion = pythonVersion
         self.gpu = gpu
