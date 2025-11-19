@@ -61,6 +61,45 @@ class Config(SkeleYaml):
     pythonVersion = '3.9'
     gpu = False
 
+    def getHost(self, job=None, args=None):
+        host = self.host if self.host is not None else None
+        if job is not None:
+            host = job.host if job.host is not None else host
+        if args is not None:
+            host = args.host if getattr(args, 'host', None) is not None else host
+        return host
+
+    def getImageName(self):
+        """Construct and return the name for the docker image based on the project name"""
+        image_name = self.name.lower().replace(" ", "-")
+        if self.env:
+            image_name += "-{env}".format(env=self.env)
+        return image_name
+
+    @classmethod
+    def load(cls, config):
+        """Load the config Dict from the yaml file into the Config object"""
+
+        cfg = cls()
+        if config is not None:
+
+            cls.validate(config)
+            values = {}
+            for attr, value in config.items():
+                if (attr in vars(Config)) and (attr != "components") and (attr != "version"):
+                    if (attr == "jobs"):
+                        values[attr] = Job.loadList(value)
+                    elif (attr == "params"):
+                        values[attr] = Param.loadList(value)
+                    else:
+                        values[attr] = value
+
+            cfg = cls(**values)
+
+        cfg.loadComponents(config)
+
+        return cfg
+
     def __init__(self, name=None, env=None, description=None, version=None, maintainer=None,
                  contact=None, host=None, baseImage=None, timezone=None,
                  primaryJob=None, primaryExe=None, ephemeral=None, dependencies=None, ignores=None,
@@ -97,55 +136,6 @@ class Config(SkeleYaml):
                 msg="Please use a higher version."
             ))
 
-    def toDict(self):
-        """
-        Extends the parent function in order to logic for handling the conversion of
-        components since the Class structure and yaml sctructures do not match
-        """
-
-        components_dict = {}
-        for component in self.components:
-            component_dict = component.toDict()
-            if component_dict != {}:
-                components_dict[component.__class__.__name__.lower()] = component_dict
-
-        dct = super().toDict()
-        dct["components"] = components_dict
-        return dct
-
-    def getBaseImage(self):
-        """
-        Returns the proper base image based on the values for python version and kerberos,
-        or returns the user defined base image if provided in the config yaml
-        """
-
-        if self.baseImage:
-            image = self.baseImage
-        else:
-            image = LANGUAGE_IMAGE["base"].format(pythonVersion=self.pythonVersion)
-
-            for component in self.components:
-                if component.__class__.__name__.lower() == "kerberos":
-                    image = LANGUAGE_IMAGE["krb"]
-                    break
-
-        return image
-
-    def getImageName(self):
-        """Construct and return the name for the docker image based on the project name"""
-        image_name = self.name.lower().replace(" ", "-")
-        if self.env:
-            image_name += "-{env}".format(env=self.env)
-        return image_name
-
-    def getHost(self, job=None, args=None):
-        host = self.host if self.host is not None else None
-        if job is not None:
-            host = job.host if job.host is not None else host
-        if args is not None:
-            host = args.host if getattr(args, 'host', None) is not None else host
-        return host
-
     def loadComponents(self, config):
         """
         Parses the components section of skelebot.yaml config to generate the complete list of
@@ -177,26 +167,36 @@ class Config(SkeleYaml):
             components.extend(componentFactory.buildComponents(activations, ignores=compNames))
             self.components = components
 
-    @classmethod
-    def load(cls, config):
-        """Load the config Dict from the yaml file into the Config object"""
+    def getBaseImage(self):
+        """
+        Returns the proper base image based on the values for python version and kerberos,
+        or returns the user defined base image if provided in the config yaml
+        """
 
-        cfg = cls()
-        if config is not None:
+        if self.baseImage:
+            image = self.baseImage
+        else:
+            image = LANGUAGE_IMAGE["base"].format(pythonVersion=self.pythonVersion)
 
-            cls.validate(config)
-            values = {}
-            for attr, value in config.items():
-                if (attr in vars(Config)) and (attr != "components") and (attr != "version"):
-                    if (attr == "jobs"):
-                        values[attr] = Job.loadList(value)
-                    elif (attr == "params"):
-                        values[attr] = Param.loadList(value)
-                    else:
-                        values[attr] = value
+            for component in self.components:
+                if component.__class__.__name__.lower() == "kerberos":
+                    image = LANGUAGE_IMAGE["krb"]
+                    break
 
-            cfg = cls(**values)
+        return image
 
-        cfg.loadComponents(config)
+    def toDict(self):
+        """
+        Extends the parent function in order to logic for handling the conversion of
+        components since the Class structure and yaml sctructures do not match
+        """
 
-        return cfg
+        components_dict = {}
+        for component in self.components:
+            component_dict = component.toDict()
+            if component_dict != {}:
+                components_dict[component.__class__.__name__.lower()] = component_dict
+
+        dct = super().toDict()
+        dct["components"] = components_dict
+        return dct
