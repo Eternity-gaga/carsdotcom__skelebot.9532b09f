@@ -14,10 +14,14 @@ def loadConfig(env=None):
     Attempt to load the skelebot.yaml file into a Config object along with all of the activated
     componenets
     """
-
-    config = Config.load(readYaml(env))
-    config.env = env
-    config.version = loadVersion()
+    yaml_data = readYaml(env)
+    if yaml_data is None:
+        return None
+        
+    version = loadVersion()
+    config = Config(yaml_data)
+    config.version = version
+    
     return config
 
 def saveConfig(config):
