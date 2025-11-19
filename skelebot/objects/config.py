@@ -102,16 +102,39 @@ class Config(SkeleYaml):
         Extends the parent function in order to logic for handling the conversion of
         components since the Class structure and yaml sctructures do not match
         """
-
-        components_dict = {}
-        for component in self.components:
-            component_dict = component.toDict()
-            if component_dict != {}:
-                components_dict[component.__class__.__name__.lower()] = component_dict
-
-        dct = super().toDict()
-        dct["components"] = components_dict
-        return dct
+        config_dict = {}
+    
+        # Add all standard attributes
+        attrs = ['name', 'env', 'description', 'version', 'maintainer', 'contact', 
+                 'host', 'baseImage', 'timezone', 'primaryJob', 'primaryExe',
+                 'ephemeral', 'dependencies', 'ignores', 'ports', 'params',
+                 'commands', 'pythonVersion', 'gpu']
+    
+        for attr in attrs:
+            value = getattr(self, attr)
+            if value is not None:
+                config_dict[attr] = value
+    
+        # Convert jobs to dict
+        if self.jobs:
+            config_dict['jobs'] = [job.toDict() for job in self.jobs]
+    
+        # Convert params to dict
+        if self.params:
+            config_dict['params'] = [param.toDict() for param in self.params]
+    
+        # Convert components to dict
+        if self.components:
+            components_dict = {}
+            for component in self.components:
+                component_name = component.__class__.__name__.lower()
+                component_dict = component.toDict()
+                if component_dict:  # Only add if component returns a dict
+                    components_dict[component_name] = component_dict
+            if components_dict:  # Only add if there are components
+                config_dict['components'] = components_dict
+    
+        return config_dict
 
     def getBaseImage(self):
         """
