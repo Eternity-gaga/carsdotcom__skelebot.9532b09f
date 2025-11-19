@@ -17,10 +17,6 @@ class Semver():
         self.minor = int(parts[1])
         self.patch = int(parts[2])
 
-    def __str__(self):
-        """ When converting to a String the format should read as major.minor.patch """
-        return "{maj}.{min}.{pat}".format(maj=self.major, min=self.minor, pat=self.patch)
-
     def __lt__(self, other):
         """ Check if this semver is smaller (less recent) than another semver """
         lt = False
@@ -37,14 +33,6 @@ class Semver():
 
         return eq
 
-    def __le__(self, other):
-        """ Check if this semver is larger (more recent) than another semver """
-        le = False
-        if (self < other) or (self == other):
-            le = True
-
-        return le
-
     def isBackwardCompatible(self, semver):
         """
         Determine whether this Semver is backward compatible with the Semver provided
@@ -58,3 +46,15 @@ class Semver():
             compat = True
 
         return compat
+
+    def __le__(self, other):
+        """ Check if this semver is larger (more recent) than another semver """
+        le = False
+        if (self < other) or (self == other):
+            le = True
+
+        return le
+
+    def __str__(self):
+        """ When converting to a String the format should read as major.minor.patch """
+        return "{maj}.{min}.{pat}".format(maj=self.major, min=self.minor, pat=self.patch)
