@@ -81,13 +81,11 @@ class Repository(Component):
         s3 = None
         artifactory = None
         if ("s3" in config):
-            s3 = S3Repo.load(config["s3"])
+            pass
         elif ("artifactory" in config):
             artifactory = ArtifactoryRepo.load(config["artifactory"])
         else:
             raise SchemaError(None, "Repository must contain 's3' or 'artifactory' config")
-
-        artifactDicts = config["artifacts"]
         artifacts = []
         for artifact in artifactDicts:
             newArtifact = Artifact.load(artifact)
