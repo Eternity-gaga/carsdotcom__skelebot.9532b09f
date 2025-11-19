@@ -10,9 +10,8 @@ class Prime(Component):
     This component provides the ability to prime a skelebot build by constructing the Dockerfile,
     the .dockerignore file, and building the docker image for the project
     """
-
     activation = Activation.PROJECT
-    commands = ["prime"]
+    commands = ['prime']
 
     def addParsers(self, subparsers):
         """
@@ -21,10 +20,10 @@ class Prime(Component):
         Adds a parser for the prime command that primes the docker image for deployment or
         subsequent job execution
         """
-
-        helpMessage = "Generate Dockerfile and .dockerignore and build the docker image"
-        primeParser = subparsers.add_parser("prime", help=helpMessage)
-        primeParser.add_argument("-o", "--output", help="Output file name for the image file")
+        primeParser = subparsers.add_parser(
+            self.commands[0],
+            help="Prime the docker environment by building the Dockerfile and docker image"
+        )
         return subparsers
 
     def execute(self, config, args, host=None):
@@ -34,10 +33,5 @@ class Prime(Component):
         When the prime command is provided the Dockerfile, dockerignore file, and docker image are
         built so as to be ready for deployment
         """
-
-        status = docker.build(config, host=host, verbose=args.verbose_global)
-        if (status == 0) & (args.output is not None):
-            status = docker.save(config, args.output, host=host, verbose=args.verbose_global)
-
-        if (status > 0):
-            raise Exception("Priming Failed")
+        docker.build(config, host)
+        return True
