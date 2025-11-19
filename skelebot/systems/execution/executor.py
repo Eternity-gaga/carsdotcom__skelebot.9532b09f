@@ -88,8 +88,36 @@ def executeJob(config, args, job):
 
 def executeComponent(config, args):
     """Execute a Component of Skelebot"""
-    host = config.getHost(args=args)
+    """TODO: Implement this function"""
+    component = None
+    for configComponent in config.components:
+        if args.job == configComponent.name:
+            component = configComponent
+            break
 
-    for component in config.components:
-        if (args.job in component.commands):
-            component.execute(config, args, host=host)
+    if component is not None:
+        command = buildCommand(config, component, args, args.native_global)
+        host = config.getHost(component=component, args=args)
+
+        is_native = args.native_global
+        if (component.native == "always"):
+            is_native = True
+        elif (component.native == "never"):
+            is_native = False
+
+        if is_native:
+            if args.verbose_global:
+                print(INFO.format(command))
+            status = call(command, shell=True)
+        else:
+            if not args.skip_build_global:
+                buildDocker(config, host=host, verbose=args.verbose_global)
+            ports = sorted(list(set(config.ports + component.ports)))
+            status = runDocker(
+                config, command, component.mode, ports, component.mappings, component.name,
+                host=host, verbose=args.verbose_global
+            )
+        return status
+    else:
+        print("Error: Could not find job or component '{}'".format(args.job))
+        return 1

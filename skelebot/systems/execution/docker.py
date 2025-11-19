@@ -45,8 +45,6 @@ def loginAWS(host=None, region=None, profile=None, docker_host=None, verbose=Fal
         status = execute(loginCMD, err_msg="Docker Login V2 Failed", verbose=verbose)
     # If AWS CLI V2 authentication failed try V1 command...
     except Exception:
-        if docker_host is not None:
-            raise ValueError("Remote hosts are not supported by Docker Login V1")
         loginCMD = AWS_LOGIN_CMD.format(region=region, profile=profile)
 
         status = execute(loginCMD, err_msg="Docker Login V1 Failed", verbose=verbose)
