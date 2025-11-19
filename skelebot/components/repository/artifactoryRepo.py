@@ -185,13 +185,3 @@ class ArtifactoryRepo(ArtifactRepo):
         artifactName = artifact.getVersionedName(version)
         url = ARTIFACT_PATH.format(url=self.url, repo=self.repo, path=self.path, file=artifactName)
         path = artifactory.ArtifactoryPath(url, **creds)
-
-        # Download Artifact from Artifactory and save it to the disk
-        if (path.exists()):
-            print("Pulling {file} from {url}".format(file=artifactName, url=url))
-            with path.open() as fd:
-                dest = artifact.file if (override) else artifactName
-                with open(dest, "wb") as out:
-                    out.write(fd.read())
-        else:
-            print("Artifact Not Found: {url}".format(url=url))
