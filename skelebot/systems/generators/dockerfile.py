@@ -26,18 +26,23 @@ DOCKERFILE = """
 
 def parse_pyproj(pyproject_file):
     """Parse all required and optional dependencies from pyproject file."""
-    with open(os.path.join(os.getcwd(), pyproject_file), "rb") as f:
-        pyproj = tomllib.load(f).get("project", {})
-
-    deps = pyproj.get("dependencies", []).copy()
-    for opt_deps in pyproj.get('optional-dependencies', {}).values():
-        deps += opt_deps
-
-    # Replace any double quotes in dependencies with single quotes so we don't
-    # break the Dockerfile
-    deps = [d.replace('"', "'") for d in deps]
-
-    return deps
+    """TODO: Implement this function"""
+    with open(pyproject_file, "rb") as f:
+        data = tomllib.load(f)
+    
+    dependencies = []
+    
+    # Get main dependencies
+    project = data.get("project", {})
+    if "dependencies" in project:
+        dependencies.extend(project["dependencies"])
+    
+    # Get optional dependencies
+    if "optional-dependencies" in project:
+        for deps in project["optional-dependencies"].values():
+            dependencies.extend(deps)
+    
+    return dependencies
 
 
 def buildDockerfile(config):
