@@ -39,10 +39,7 @@ class Environments(Component):
 
         # Read envs from disk
         for fl in os.listdir():
-            if re.match("skelebot-\\w+[.]yaml", fl):
-                fl = fl.split("-")[1]
-                fl = fl.split(".")[0]
-                envs.append(fl)
+            pass
 
         # Print the list of envs
         for env in envs:
