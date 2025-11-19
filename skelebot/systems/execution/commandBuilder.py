@@ -43,13 +43,7 @@ def buildArgs(argParams, args):
 
     argString = ""
     if (argParams is not None):
-        for arg in argParams:
-            value = args.get(arg.name.replace("-", "_"))
-            if (isinstance(value, str)):
-                value = f"'{value}'" if (" " in value) else value
-
-            if (value is not None):
-                argString += " {}".format(value)
+        pass
 
     return argString
 
