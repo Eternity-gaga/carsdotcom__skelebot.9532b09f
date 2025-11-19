@@ -55,6 +55,7 @@ class Component(SkeleYaml):
         return None
     def prependCommand(self, job, native):
         """Defines the contents that are prepended to the command from the component"""
+        """TODO: Implement this function"""
         return None
     def appendCommand(self, job, native):
         """Defines the contents that are appended to the command from the component"""
