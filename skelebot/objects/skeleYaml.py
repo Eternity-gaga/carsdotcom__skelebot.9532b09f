@@ -18,8 +18,7 @@ class SkeleYaml():
 
         objs = []
         if isinstance(config, list):
-            for element in config:
-                objs.append(cls.load(element))
+            pass
 
         return objs
 
