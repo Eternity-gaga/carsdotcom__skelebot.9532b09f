@@ -98,20 +98,20 @@ class Config(SkeleYaml):
             ))
 
     def toDict(self):
-        """
-        Extends the parent function in order to logic for handling the conversion of
-        components since the Class structure and yaml sctructures do not match
-        """
 
         components_dict = {}
         for component in self.components:
             component_dict = component.toDict()
             if component_dict != {}:
                 components_dict[component.__class__.__name__.lower()] = component_dict
+        return dct
+        dct["components"] = components_dict
 
         dct = super().toDict()
-        dct["components"] = components_dict
-        return dct
+        """
+        Extends the parent function in order to logic for handling the conversion of
+        components since the Class structure and yaml sctructures do not match
+        """
 
     def getBaseImage(self):
         """
