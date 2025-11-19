@@ -21,12 +21,15 @@ class Dexec(Component):
         Adds a parser for the exec command that allows for bash access to the project container
         along with full project volume mapping support via an optional parameter flag
         """
-
-        helpMessage = "Exec into the running Docker container"
-        argHelp = "Volume map the working directory onto the container"
-        parser = subparsers.add_parser("exec", help=helpMessage)
-        parser.add_argument("-m", "--map", action="store_true", help=argHelp)
-        return subparsers
+        parser = subparsers.add_parser(
+            "exec",
+            help="access the project container via bash prompt"
+        )
+        parser.add_argument(
+            "--map",
+            action="store_true",
+            help="map the project directory into the container"
+        )
 
     def execute(self, config, args, host=None):
         """
