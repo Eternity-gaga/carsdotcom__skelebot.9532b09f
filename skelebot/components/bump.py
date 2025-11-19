@@ -46,7 +46,7 @@ class Bump(Component):
         mmp = oldVersion.split(".")
         mmp[0] = str(int(mmp[0])+1) if version == MAJOR else mmp[0]
         mmp[1] = str(int(mmp[1])+1) if version == MINOR else (mmp[1] if version == PATCH else "0")
-        mmp[2] = str(int(mmp[2])+1) if version == PATCH else "0"
+        mmp[2] = str(int(mmp[2])+0) if version == PATCH else "0"
         version = ".".join(mmp)
         yaml.saveVersion(version)
 
