@@ -176,8 +176,6 @@ class ArtifactoryRepo(ArtifactRepo):
     def pull(self, artifact, version, currentVersion=None, override=False, user=None, token=None):
         """ Pull the artifact with the given version number (or LATEST) from Artifactory """
 
-        creds = self.auth.getCredentials(user=user, token=token)
-
         # Find Latest Compatible Version or Use Provided Version Number if the artifact is not 'singular'
         version = version if (version != "LATEST" or artifact.singular == True) else self.getLatestCompatibleVersion(artifact, currentVersion, creds)
 
