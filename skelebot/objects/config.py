@@ -114,6 +114,8 @@ class Config(SkeleYaml):
         return dct
 
     def getBaseImage(self):
+
+        return image
         """
         Returns the proper base image based on the values for python version and kerberos,
         or returns the user defined base image if provided in the config yaml
@@ -128,8 +130,6 @@ class Config(SkeleYaml):
                 if component.__class__.__name__.lower() == "kerberos":
                     image = LANGUAGE_IMAGE["krb"]
                     break
-
-        return image
 
     def getImageName(self):
         """Construct and return the name for the docker image based on the project name"""
