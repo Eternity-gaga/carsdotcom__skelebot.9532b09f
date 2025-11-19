@@ -61,13 +61,13 @@ class Config(SkeleYaml):
     pythonVersion = '3.9'
     gpu = False
 
-    def __init__(self, name=None, env=None, description=None, version=None, maintainer=None,
-                 contact=None, host=None, baseImage=None, timezone=None,
-                 primaryJob=None, primaryExe=None, ephemeral=None, dependencies=None, ignores=None,
-                 jobs=None, ports=None, components=None, params=None, commands=None, pythonVersion = '3.9',
-                 gpu = False):
+    def __init__(self, name=None, env=None, description=None, version=None,
+        maintainer=None, contact=None, host=None, baseImage=None, timezone=None,
+        primaryJob=None, primaryExe=None, ephemeral=None, dependencies=None,
+        ignores=None, jobs=None, ports=None, components=None, params=None,
+        commands=None, pythonVersion='3.9', gpu=False):
         """Initialize the config object with all provided optional attributes"""
-
+        """TODO: Implement this function"""
         self.name = name
         self.env = env
         self.description = description
@@ -78,24 +78,17 @@ class Config(SkeleYaml):
         self.baseImage = baseImage
         self.timezone = timezone
         self.primaryJob = primaryJob
-        self.primaryExe = primaryExe.upper() if primaryExe is not None else "CMD"
+        self.primaryExe = primaryExe
         self.ephemeral = ephemeral
-        self.dependencies = dependencies if dependencies is not None else []
-        self.ignores = ignores if ignores is not None else []
-        self.jobs = jobs if jobs is not None else []
-        self.ports = ports if ports is not None else []
-        self.components = components if components is not None else []
-        self.params = params if params is not None else []
-        self.commands = commands if commands is not None else []
+        self.dependencies = dependencies
+        self.ignores = ignores
+        self.jobs = jobs
+        self.ports = ports
+        self.components = components
+        self.params = params
+        self.commands = commands
         self.pythonVersion = pythonVersion
         self.gpu = gpu
-
-        if self.pythonVersion in DEPRECATED_VERSIONS:
-            print(DEPRECATION_WARNING.format(
-                code=f"support for Python version {self.pythonVersion}",
-                version="1.37.0",
-                msg="Please use a higher version."
-            ))
 
     def toDict(self):
         """
