@@ -57,15 +57,6 @@ class Job(SkeleYaml):
 
     @classmethod
     def load(cls, config):
-        """
-        Defines the customer manner in which the object is loaded from a Dict due to the nature of
-        args and params needing to be loaded differently since they are lists of objects that need
-        to be instantiated
-        """
-
-        cls.validate(config)
-
-        values = {}
         for attr in config.keys():
             if attr in list(vars(Job).keys()):
                 if attr == "args":
@@ -75,4 +66,13 @@ class Job(SkeleYaml):
                 else:
                     values[attr] = config[attr]
 
+        cls.validate(config)
+
         return cls(**values)
+        """
+        Defines the customer manner in which the object is loaded from a Dict due to the nature of
+        args and params needing to be loaded differently since they are lists of objects that need
+        to be instantiated
+        """
+
+        values = {}
