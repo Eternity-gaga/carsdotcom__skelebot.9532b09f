@@ -23,9 +23,6 @@ def execute(config, sbParser, args=None):
         elif (args.job is None):
             sbParser.showHelp()
         elif (args.job == "scaffold"):
-            scaffolder = Scaffolder(existing=args.existing)
-            scaffolder.scaffold()
-        else:
             job = getJob(config, args)
 
             if (job is not None):
@@ -34,6 +31,9 @@ def execute(config, sbParser, args=None):
                     sys.exit(status)
             else:
                 executeComponent(config, args)
+        else:
+            scaffolder = Scaffolder(existing=args.existing)
+            scaffolder.scaffold()
 
 def getCommands(args):
     """Split (if needed) and obtain the list of commands that were sent into Skelebot"""

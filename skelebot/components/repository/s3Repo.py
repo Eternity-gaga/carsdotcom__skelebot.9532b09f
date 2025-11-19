@@ -3,7 +3,7 @@ from schema import Schema, And, Optional
 from .artifactRepo import ArtifactRepo
 from ...objects.semver import Semver
 
-class S3Repo(ArtifactRepo):
+class S3Repo():
     """
     S3 File System Class
 
@@ -32,24 +32,36 @@ class S3Repo(ArtifactRepo):
         client = session.client('s3')
         return client
 
-    def push(self, artifact, version, force=False, user=None, token=None, prefix=None):
+    def push(self, artifact, version, force=False, user=None, token=None,
+        prefix=None):
         """ Push an artifact to S3 with the given version number """
-
-        bucket_parts = self.bucket.split("/")
-        bucket_parts.append(artifact.getVersionedName(version, prefix=prefix))
-        bucket = bucket_parts[0]
-        path = "/".join(bucket_parts[1:])
-
-        # If the object exists and we are not force pushing, raise an error
         client = self.connect()
-        if (not force):
-            response = client.list_objects_v2(Bucket=bucket, Prefix=path)
-            if ("Contents" in response.keys()):
-                print(response["Contents"][0]["Key"])
-                raise RuntimeError(self.ERROR_ALREADY_PUSHED)
-
-        # Upload the artifact with the versioned name
-        client.upload_file(artifact.file, bucket, path)
+    
+        # Get versioned artifact name
+        artifact_name = artifact.getVersionedName(version)
+    
+        # Split bucket and path components
+        bucket_parts = self.bucket.split("/")
+        bucket = bucket_parts[0]
+    
+        # Construct the full S3 key path
+        key_parts = bucket_parts[1:]  # Any path parts after bucket name
+        if prefix:
+            key_parts.append(prefix)
+        key_parts.append(artifact_name)
+        key = "/".join(key_parts)
+    
+        # Check if file exists if force=False
+        if not force:
+            try:
+                client.head_object(Bucket=bucket, Key=key)
+                raise RuntimeError(f"Artifact {artifact_name} already exists in S3. Use force=True to overwrite.")
+            except client.exceptions.ClientError as e:
+                if e.response['Error']['Code'] != '404':
+                    raise
+    
+        # Upload the file
+        client.upload_file(artifact.file, bucket, key)
 
     def pull(self, artifact, version, currentVersion=None, override=False, user=None, token=None, in_memory=False):
         """ Pull an artifact from S3 with the given version or the LATEST compatible version """

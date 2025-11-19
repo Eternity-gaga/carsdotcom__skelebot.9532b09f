@@ -73,6 +73,7 @@ class RunCommandBuilder():
         return self
 
     def set_params(self, params):
+        """TODO: Implement this function"""
         self.cmd += " {}".format(params)
         return self
 
@@ -91,9 +92,6 @@ class DockerCommandBuilder():
 
     def __init__(self, host=None):
         self.cmd = "docker"
-        if host is not None:
-            print("Executing Docker on Host {}".format(host))
-            self.cmd += " -H {}".format(host)
 
     def login(self, hub):
         self.cmd += " login {}".format(hub)
@@ -111,6 +109,7 @@ class DockerCommandBuilder():
         return SaveCommandBuilder(self.cmd, image)
 
     def push(self, image):
+        """TODO: Implement this function"""
         return PushCommandBuilder(self.cmd, image)
 
     def run(self, image):
