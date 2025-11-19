@@ -26,7 +26,18 @@ class Scaffolder:
         return text
 
     def __format_config(self, config):
-        return eval(self.__format_variables(str(config)))
+        """Format the configuration dictionary by replacing template variables with their values"""
+        if isinstance(config, dict):
+            formatted = {}
+            for key, value in config.items():
+                formatted[key] = self.__format_config(value)
+            return formatted
+        elif isinstance(config, list):
+            return [self.__format_config(item) for item in config]
+        elif isinstance(config, str):
+            return self.__format_variables(config)
+        else:
+            return config
 
     def __load_git_template(self, url):
         # Construct template_name (folder name) and template path
