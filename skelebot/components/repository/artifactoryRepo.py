@@ -126,29 +126,44 @@ class ArtifactoryRepo(ArtifactRepo):
 
     def getLatestCompatibleVersion(self, artifact, currentVersion, creds):
         """ Search for the latest compatible version for the provided version number """
-
-        print("Searching for Latest Compatible Artifact")
-        version = None
-        currentSemver = Semver(currentVersion)
-
-        listUrl = "{url}/{repo}/{path}/".format(url=self.url, repo=self.repo, path=self.path)
-        ext = artifact.file.split(".")[1]
-        path = artifactory.ArtifactoryPath(listUrl, **creds)
-
-        # Iterate over all artifacts in the ArtifactoryPath (because path.glob was throwing exceptions on Linux systems)
-        if (path.exists()):
-            for pathArtifact in path: # Only look at artifacts with the same filename and major version
-                modelPrefix = "{filename}_v{major}".format(filename=artifact.name, major=currentSemver.major)
-                if modelPrefix in str(pathArtifact):
-                    artifactSemver = Semver(str(pathArtifact).split("_v")[1].split(ext)[0])
-                    if (currentSemver.isBackwardCompatible(artifactSemver)) and ((version is None) or (version < artifactSemver)):
-                        version = artifactSemver # Identify the latest compatible version
-
-        # Raise an error if no compatible version is found
-        if (version is None):
-            raise RuntimeError(self.ERROR_NOT_COMPATIBLE)
-
-        return version
+        # Construct base path for the artifact
+        base_url = ARTIFACT_PATH.format(
+            url=self.url,
+            repo=self.repo,
+            path=self.path,
+            file=artifact.getBaseName()
+        )
+    
+        # Get all files in the directory
+        path = artifactory.ArtifactoryPath(base_url, **creds)
+        versions = []
+    
+        # List all files and extract versions
+        for p in path:
+            if p.is_dir():
+                continue
+            filename = str(p).split('/')[-1]
+            try:
+                version = artifact.extractVersion(filename)
+                versions.append(version)
+            except:
+                continue
+    
+        if not versions:
+            raise RuntimeError("No versions found for artifact")
+    
+        # Filter compatible versions
+        current_semver = Semver(currentVersion)
+        compatible_versions = [
+            v for v in versions
+            if Semver(v).isCompatible(current_semver)
+        ]
+    
+        if not compatible_versions:
+            raise RuntimeError(f"No compatible versions found for {currentVersion}")
+    
+        # Return the latest compatible version
+        return max(compatible_versions, key=lambda v: Semver(v))
 
     def push(self, artifact, version, force=False, user=None, token=None, prefix=None):
         """ Push the artifact with the given version number to Artifactory """
