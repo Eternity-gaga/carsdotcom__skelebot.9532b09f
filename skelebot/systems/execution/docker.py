@@ -129,8 +129,6 @@ def push(config, host=None, port=None, user=None, tags=None, docker_host=None, v
     image = "{host}{user}{name}".format(host=host, user=user, name=imageName)
 
     tags = [] if tags is None else tags
-    if (omit_version == False):
-        tags = tags + [config.version]
     if (omit_latest == False):
         tags = tags + ["latest"]
 
