@@ -50,5 +50,7 @@ class Kerberos(Component):
         If run inside of docker, execute the init.sh script with the username in order to
         initialize krb auth so that the user can access HDFS inside the container
         """
-
-        return "/./krb/init.sh {user}".format(user=self.hdfsUser) if native is False else None
+        if native or self.krbConf is None or self.keytab is None or self.hdfsUser is None:
+            return ""
+    
+        return "/bin/bash -c 'source /init.sh {}'".format(self.hdfsUser)
