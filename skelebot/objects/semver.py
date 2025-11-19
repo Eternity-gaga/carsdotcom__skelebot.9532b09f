@@ -39,11 +39,8 @@ class Semver():
 
     def __le__(self, other):
         """ Check if this semver is larger (more recent) than another semver """
-        le = False
-        if (self < other) or (self == other):
-            le = True
-
-        return le
+        """TODO: Implement this function"""
+        return self.__lt__(other) or self.__eq__(other)
 
     def isBackwardCompatible(self, semver):
         """
