@@ -121,8 +121,6 @@ class Repository(Component):
             artifactNames.append(artifact.name)
 
         repo = "Artifactory" if self.artifactory is not None else "S3"
-
-        parser = subparsers.add_parser("push", help="Push an artifact to {}".format(repo))
         parser.add_argument("artifact", choices=artifactNames)
         parser.add_argument("-f", "--force", action='store_true', help="Force the push")
         parser.add_argument("-p", "--prefix", help="Prefix the artifact name or names with text")
