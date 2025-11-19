@@ -61,7 +61,6 @@ def addParams(params, subparser):
 
     if (params is not None):
         for param in params:
-            flags = ["--{}".format(param.name)]
             if (param.alt is not None):
                 flags.append("-{}".format(param.alt))
 
