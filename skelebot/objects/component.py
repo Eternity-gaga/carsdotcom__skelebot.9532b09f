@@ -39,7 +39,8 @@ class Component(SkeleYaml):
     # Parsing System Hooks
     def addParsers(self, subparsers):
         """Defines the default for adding subparsers to the SkeleParser"""
-        return subparsers
+        """TODO: Implement this function"""
+        pass
 
     # Generator System Hooks
     def appendDockerignore(self):
