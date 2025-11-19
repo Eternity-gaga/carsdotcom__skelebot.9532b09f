@@ -58,18 +58,6 @@ def buildParams(jobParams, args):
 
     paramString = ""
     if (jobParams is not None):
-        for param in jobParams:
-            dash_prefix = '--' if len(param.name) > 1 else '-'
-            value = args.get(param.name.replace("-", "_"), param.default)
-            if (isinstance(value, str)):
-                value = f"'{value}'" if (" " in value) else value
-
-            if (param.accepts == "boolean"):
-                if (value):
-                    paramString += " {dash_prefix}{name}".format(dash_prefix=dash_prefix, name=param.name)
-            elif (value is not None):
-                if (param.accepts == "list"):
-                    value = " ".join(map(str, value))
-                paramString += " {dash_prefix}{name} {value}".format(dash_prefix=dash_prefix, name=param.name, value=value)
+        pass
 
     return paramString
