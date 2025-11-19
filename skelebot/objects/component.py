@@ -61,4 +61,5 @@ class Component(SkeleYaml):
         return None
     def addDockerRunParams(self):
         """Defines the docker run parameters that are added by the component"""
+        """TODO: Implement this function"""
         return None
