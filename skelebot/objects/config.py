@@ -133,9 +133,12 @@ class Config(SkeleYaml):
 
     def getImageName(self):
         """Construct and return the name for the docker image based on the project name"""
-        image_name = self.name.lower().replace(" ", "-")
-        if self.env:
-            image_name += "-{env}".format(env=self.env)
+        if self.name is None:
+            return None
+        # Convert to lowercase and replace any non-alphanumeric characters (except hyphens) with hyphens
+        image_name = ''.join(c if c.isalnum() or c == '-' else '-' for c in self.name.lower())
+        # Remove any consecutive hyphens
+        image_name = '-'.join(filter(None, image_name.split('-')))
         return image_name
 
     def getHost(self, job=None, args=None):
