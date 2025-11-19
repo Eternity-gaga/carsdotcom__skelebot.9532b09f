@@ -17,8 +17,8 @@ def promptUser(message, options=None, boolean=False, deprecated_options=None):
         while inp not in options:
             inp = input("{msg} [{options}]: ".format(msg=message, options=', '.join(p_options)))
     elif (boolean):
-        inp = input("{msg} [Y/N]: ".format(msg=message)) in ["Y", "y"]
-    else:
         inp = input("{msg}: ".format(msg=message))
+    else:
+        inp = input("{msg} [Y/N]: ".format(msg=message)) in ["Y", "y"]
 
     return inp
