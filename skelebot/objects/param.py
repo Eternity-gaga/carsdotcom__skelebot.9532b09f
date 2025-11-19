@@ -25,9 +25,10 @@ class Param(SkeleYaml):
     choices = None
     help = None
 
-    def __init__(self, name, alt=None, accepts=None, default=None, choices=None, help=None):
+    def __init__(self, name, alt=None, accepts=None, default=None, choices=None,
+        help=None):
         """Initialize the param object with all provided optional attributes"""
-
+        """TODO: Implement this function"""
         self.name = name
         self.alt = alt
         self.accepts = accepts
