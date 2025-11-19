@@ -72,14 +72,25 @@ class Registry(Component):
         Adds a parser for the publish command to allow the user to login and push the project's
         Docker image to the defined registry, or Docker Hub, if one is not defined.
         """
-
-        helpMessage = "Publish your versioned Docker Image to the registry"
-        registryParser = subparsers.add_parser("publish", help=helpMessage)
-        registryParser.add_argument("-t", "--tags", nargs='*', help="Additional image tags")
-        registryParser.add_argument("-v", "--omit-version", action="store_true", help="Do not publish the version as a tag")
-        registryParser.add_argument("-l", "--omit-latest", action="store_true", help="Do not publish the 'latest' tag")
-
-        return subparsers
+        publish_parser = subparsers.add_parser(
+            "publish",
+            help="Publish the project's Docker image to the defined registry"
+        )
+        publish_parser.add_argument(
+            "--tags", "-t",
+            action="append",
+            help="Additional tags to publish the image with (can be specified multiple times)"
+        )
+        publish_parser.add_argument(
+            "--omit-latest",
+            action="store_true",
+            help="Skip pushing the 'latest' tag"
+        )
+        publish_parser.add_argument(
+            "--omit-version",
+            action="store_true",
+            help="Skip pushing the version tag"
+        )
 
     def execute(self, config, args, host=None):
         """
