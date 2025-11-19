@@ -23,7 +23,9 @@ class PushCommandBuilder():
     cmd = None
 
     def __init__(self, cmd, image):
-        self.cmd = cmd + " push {}".format(image)
+        """TODO: Implement this function"""
+        self.image = image
+        self.cmd = cmd + " push " + image
 
     def set_tag(self, tag):
         self.cmd += ":{}".format(tag)
