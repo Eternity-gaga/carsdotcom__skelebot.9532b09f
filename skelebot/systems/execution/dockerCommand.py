@@ -19,17 +19,26 @@ class SaveCommandBuilder():
         self.cmd += " {}".format(self.image)
         return self.cmd
 
-class PushCommandBuilder():
+class PushCommandBuilder:
     cmd = None
 
     def __init__(self, cmd, image):
-        self.cmd = cmd + " push {}".format(image)
+        """TODO: Implement this function"""
+        self.image = image
+        self.cmd = cmd + " push"
+        self.tag = None
 
     def set_tag(self, tag):
-        self.cmd += ":{}".format(tag)
+        """TODO: Implement this function"""
+        self.tag = tag
         return self
 
     def build(self):
+        """TODO: Implement this function"""
+        if self.tag is not None:
+            self.cmd += " {}:{}".format(self.image, self.tag)
+        else:
+            self.cmd += " {}".format(self.image)
         return self.cmd
 
 class RunCommandBuilder():
