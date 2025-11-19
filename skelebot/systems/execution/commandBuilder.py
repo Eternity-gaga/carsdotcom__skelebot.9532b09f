@@ -25,32 +25,22 @@ def build(config, job, args, native=False):
     if not ext == "None":
         params += buildParams(config.params, args)
 
-    # Construct the pre-run and post-run commands from the components
-    for component in config.components:
-        preCmd = component.prependCommand(job, native)
-        postCmd = component.appendCommand(job, native)
-        if (preCmd is not None):
-            pre += "{cmd} && ".format(cmd=preCmd)
-        if (postCmd is not None):
-            post += " && {cmd}".format(cmd=postCmd)
-
     command = COMMAND.format(extCommand=EXT_COMMAND[ext], file=job.source, args=arguments,
                              params=params, pre=pre, post=post)
     return command
 
 def buildArgs(argParams, args):
     """Build the list of arguments that are passed through to the command"""
-
     argString = ""
     if (argParams is not None):
         for arg in argParams:
-            value = args.get(arg.name.replace("-", "_"))
+            value = args.get(arg.name.replace("-", "_"), arg.default)
             if (isinstance(value, str)):
                 value = f"'{value}'" if (" " in value) else value
-
             if (value is not None):
-                argString += " {}".format(value)
-
+                if (arg.accepts == "list"):
+                    value = " ".join(map(str, value))
+                argString += " {value}".format(value=value)
     return argString
 
 def buildParams(jobParams, args):
