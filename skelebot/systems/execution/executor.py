@@ -89,7 +89,3 @@ def executeJob(config, args, job):
 def executeComponent(config, args):
     """Execute a Component of Skelebot"""
     host = config.getHost(args=args)
-
-    for component in config.components:
-        if (args.job in component.commands):
-            component.execute(config, args, host=host)
