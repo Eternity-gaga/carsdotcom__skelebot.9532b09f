@@ -11,9 +11,8 @@ class Plugin(Component):
 
     Provides the ability to install plugins into Skelebot at any time
     """
-
     activation = Activation.ALWAYS
-    commands = ["plugin"]
+    commands = ['plugin']
 
     def addParsers(self, subparsers):
         """
@@ -21,11 +20,14 @@ class Plugin(Component):
 
         Add parser for the plugin command that installs a plugin from a zip file on the hard drive
         """
-
-        helpMessage = "Install a plugin for skelebot from a local zip file"
-        parser = subparsers.add_parser("plugin", help=helpMessage)
-        parser.add_argument("plugin", help="The zip file of the skelebot plugin")
-        return subparsers
+        plugin_parser = subparsers.add_parser(
+            "plugin",
+            help="Install a plugin from a zip file"
+        )
+        plugin_parser.add_argument(
+            "zip_path",
+            help="Path to the zip file containing the plugin"
+        )
 
     def execute(self, config, args, host=None):
         """
@@ -34,17 +36,17 @@ class Plugin(Component):
         When the plugin command is provided the plugin from the zip file specified in the plugin
         argument is installed in the Skelebot Plugins folder inside Skelebot Home
         """
-
-        # Create the ~/.skelebot directory if not already present
-        skelebotHome = os.path.expanduser(SKELEBOT_HOME)
-        if (os.path.exists(skelebotHome) is False):
-            os.makedirs(skelebotHome, exist_ok=True)
-
-        # Create the ~/.skelebot/plugins directory if not already present
-        pluginsHome = os.path.expanduser(PLUGINS_HOME)
-        if (os.path.exists(pluginsHome) is False):
-            os.makedirs(pluginsHome, exist_ok=True)
-
-        # Unzip the plugin into the plugins folder
-        with zipfile.ZipFile(args.plugin, "r") as zip_ref:
-            zip_ref.extractall(pluginsHome)
+        if not os.path.exists(PLUGINS_HOME):
+            os.makedirs(PLUGINS_HOME)
+        
+        if not os.path.exists(args.zip_path):
+            raise FileNotFoundError(f"Plugin zip file not found at {args.zip_path}")
+        
+        try:
+            with zipfile.ZipFile(args.zip_path, 'r') as zip_ref:
+                zip_ref.extractall(PLUGINS_HOME)
+            print(f"Plugin installed successfully to {PLUGINS_HOME}")
+        except zipfile.BadZipFile:
+            raise ValueError(f"Invalid zip file: {args.zip_path}")
+        except Exception as e:
+            raise Exception(f"Failed to install plugin: {str(e)}")
