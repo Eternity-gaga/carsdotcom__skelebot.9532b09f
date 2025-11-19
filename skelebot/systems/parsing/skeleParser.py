@@ -90,6 +90,19 @@ class SkeleParser:
     env = None
     desc = None
 
+    def buildDescription(self):
+        """Construct the description text for the '--help' output"""
+
+        description = "Skelebot Version: {version}".format(version=VERSION)
+        if (self.config.name is not None):
+            name = " ".join([word.capitalize() for word in self.config.name.split("-")])
+            description = self.config.description
+            version = self.config.version
+            description = DESCRIPTION.format(version=VERSION, project=name, desc=description,
+                                             pVersion=version, env=self.env)
+
+        return description
+
     # Initialize the parser with the given config and environment
     def __init__(self, config=None, env=None):
         """Initialize the argparse Parser based on the Config data if it is present"""
@@ -142,16 +155,3 @@ class SkeleParser:
     def showHelp(self):
         """Display the help message from the internal parser object"""
         self.parser.print_help()
-
-    def buildDescription(self):
-        """Construct the description text for the '--help' output"""
-
-        description = "Skelebot Version: {version}".format(version=VERSION)
-        if (self.config.name is not None):
-            name = " ".join([word.capitalize() for word in self.config.name.split("-")])
-            description = self.config.description
-            version = self.config.version
-            description = DESCRIPTION.format(version=VERSION, project=name, desc=description,
-                                             pVersion=version, env=self.env)
-
-        return description
