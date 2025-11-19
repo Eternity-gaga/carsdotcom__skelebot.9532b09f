@@ -155,10 +155,6 @@ class Config(SkeleYaml):
 
         componentFactory = ComponentFactory()
         if (config is None):
-            # Build the default components for a non-skelebot project
-            defaultActivations = [Activation.EMPTY, Activation.ALWAYS]
-            self.components = componentFactory.buildComponents(defaultActivations)
-        else:
             # Build the components that are defined in the config yaml data
             compNames = []
             components = []
@@ -176,6 +172,10 @@ class Config(SkeleYaml):
             activations = [Activation.PROJECT, Activation.ALWAYS]
             components.extend(componentFactory.buildComponents(activations, ignores=compNames))
             self.components = components
+        else:
+            # Build the default components for a non-skelebot project
+            defaultActivations = [Activation.EMPTY, Activation.ALWAYS]
+            self.components = componentFactory.buildComponents(defaultActivations)
 
     @classmethod
     def load(cls, config):
