@@ -150,28 +150,36 @@ class ArtifactoryRepo(ArtifactRepo):
 
         return version
 
-    def push(self, artifact, version, force=False, user=None, token=None, prefix=None):
+    def push(self, artifact, version, force=False, user=None, token=None,
+        prefix=None):
         """ Push the artifact with the given version number to Artifactory """
-
         creds = self.auth.getCredentials(user=user, token=token)
-
-        artifactName = artifact.getVersionedName(version, prefix=prefix)
-        url = ARTIFACT_PATH.format(url=self.url, repo=self.repo, path=self.path, file=artifactName)
+    
+        # Construct the destination path
+        artifact_name = artifact.getVersionedName(version)
+        if prefix:
+            artifact_name = f"{prefix}_{artifact_name}"
+    
+        url = ARTIFACT_PATH.format(
+            url=self.url,
+            repo=self.repo,
+            path=self.path,
+            file=artifact_name
+        )
+    
         path = artifactory.ArtifactoryPath(url, **creds)
-
-        # Error and exit if artifact already exists and we are not forcing an override
-        if (not force) and (path.exists()):
-            raise RuntimeError(self.ERROR_ALREADY_PUSHED)
-
-        # Push the artifact to the path in Artifactory
-        print("Deploying {file} to {url}".format(file=artifactName, url=url))
-        shutil.copyfile(artifact.file, artifactName)
+    
+        # Check if artifact exists and force is False
+        if path.exists() and not force:
+            raise RuntimeError(f"Artifact {artifact_name} already exists at {url}. Use force=True to overwrite.")
+    
+        # Upload the artifact
+        print(f"Pushing {artifact.file} to {url}")
         try:
-            path.deploy_file(artifactName)
-            os.remove(artifactName)
-        except:
-            os.remove(artifactName)
-            raise
+            with open(artifact.file, "rb") as f:
+                path.deploy(f)
+        except Exception as e:
+            raise RuntimeError(f"Failed to push artifact to Artifactory: {str(e)}")
 
     def pull(self, artifact, version, currentVersion=None, override=False, user=None, token=None):
         """ Pull the artifact with the given version number (or LATEST) from Artifactory """

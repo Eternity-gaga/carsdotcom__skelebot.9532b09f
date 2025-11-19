@@ -115,32 +115,25 @@ class Repository(Component):
         Adds the parsers for push and pull commands to the SkeleParser to push artifacts
         with the project version and pull artifacts with the provided version number
         """
-
-        artifactNames = ["ALL"]
-        for artifact in self.artifacts:
-            artifactNames.append(artifact.name)
-
-        repo = "Artifactory" if self.artifactory is not None else "S3"
-
-        parser = subparsers.add_parser("push", help="Push an artifact to {}".format(repo))
-        parser.add_argument("artifact", choices=artifactNames)
-        parser.add_argument("-f", "--force", action='store_true', help="Force the push")
-        parser.add_argument("-p", "--prefix", help="Prefix the artifact name or names with text")
-        if (self.requiresUsername()):
-            parser.add_argument("-u", "--user", help="Auth user for Artifactory")
-        if (self.requiresToken()):
-            parser.add_argument("-t", "--token", help="Auth password/token/apikey for Artifactory")
-
-        parser = subparsers.add_parser("pull", help="Pull an artifact from {}".format(repo))
-        parser.add_argument("artifact", choices=artifactNames)
-        parser.add_argument("version", help="The version of the artifact to pull")
-        parser.add_argument("-o", "--override", action='store_true',  help="Override the model in the existing directory")
-        if (self.requiresUsername()):
-            parser.add_argument("-u", "--user", help="Auth user for Artifactory")
-        if (self.requiresToken()):
-            parser.add_argument("-t", "--token", help="Auth password/token/apikey for Artifactory")
-
-        return subparsers
+        # Push parser
+        pushParser = subparsers.add_parser("push", help="push artifacts to the repository")
+        pushParser.add_argument("artifact", help="name of the artifact to push (use ALL for all artifacts)")
+        pushParser.add_argument("-f", "--force", action="store_true", help="force push to overwrite existing artifact")
+        pushParser.add_argument("--prefix", help="prefix to add to artifact names when pushing")
+    
+        # Pull parser
+        pullParser = subparsers.add_parser("pull", help="pull artifacts from the repository")
+        pullParser.add_argument("artifact", help="name of the artifact to pull (use ALL for all artifacts)")
+        pullParser.add_argument("version", help="version number of the artifact to pull")
+        pullParser.add_argument("--override", action="store_true", help="override local files when pulling")
+    
+        # Add username and token if required by the repository
+        if self.requiresUsername():
+            pushParser.add_argument("--user", required=True, help="username for the repository")
+            pullParser.add_argument("--user", required=True, help="username for the repository")
+        if self.requiresToken():
+            pushParser.add_argument("--token", required=True, help="token for the repository")
+            pullParser.add_argument("--token", required=True, help="token for the repository")
 
     def execute(self, config, args, host=None):
 
