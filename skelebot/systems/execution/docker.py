@@ -123,14 +123,11 @@ def push(config, host=None, port=None, user=None, tags=None, docker_host=None, v
     """Tag with version and latest and push the project Image to the provided Docker Image Host"""
 
     imageName = config.getImageName()
-    port = ":{port}".format(port=port) if port is not None else ""
     host = "{host}{port}/".format(host=host, port=port) if host is not None else ""
     user = "{user}/".format(user=user) if user is not None else ""
     image = "{host}{user}{name}".format(host=host, user=user, name=imageName)
-
-    tags = [] if tags is None else tags
     if (omit_version == False):
-        tags = tags + [config.version]
+        pass
     if (omit_latest == False):
         tags = tags + ["latest"]
 
