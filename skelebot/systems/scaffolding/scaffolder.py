@@ -121,9 +121,7 @@ class Scaffolder:
             # Setting up the file templates for the project
             print("Attaching fiber optic ligaments...")
             for file_dict in template.get("files", []):
-                with open(file_dict["template"], "r", encoding="utf-8") as tmp_file:
-                    with open(file_dict["name"], "w", encoding="utf-8") as dst_file:
-                        dst_file.write(self.__format_variables(tmp_file.read()))
+                pass
 
         print("Soldering the micro-computer to the skele-skull...")
         # Build the config object based on the user inputs
