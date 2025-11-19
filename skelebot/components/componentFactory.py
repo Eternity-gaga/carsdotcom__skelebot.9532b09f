@@ -33,40 +33,19 @@ class ComponentFactory():
 
     def __init__(self):
         """Initializes the default list of components in Skelebot"""
-
+        """TODO: Implement this function"""
         self.COMPONENTS = {
-            Plugin.__name__.lower(): Plugin,
-            Package.__name__.lower(): Package,
-            Jupyter.__name__.lower(): Jupyter,
-            Kerberos.__name__.lower(): Kerberos,
-            Bump.__name__.lower(): Bump,
-            Prime.__name__.lower(): Prime,
-            Dexec.__name__.lower(): Dexec,
-            Registry.__name__.lower(): Registry,
-            Repository.__name__.lower(): Repository,
-            Environments.__name__.lower(): Environments
+            "Plugin": Plugin,
+            "Package": Package,
+            "Jupyter": Jupyter,
+            "Kerberos": Kerberos,
+            "Bump": Bump,
+            "Prime": Prime,
+            "Dexec": Dexec,
+            "Registry": Registry,
+            "Repository": Repository,
+            "Environments": Environments
         }
-
-        # Add the plugin components to the master list
-        pluginsHome = os.path.expanduser(PLUGINS_HOME)
-        if (os.path.exists(pluginsHome)):
-            sys.path.append(pluginsHome)
-            for pluginName in os.listdir(pluginsHome):
-                if (pluginName[0] != "_"):
-                    try:
-                        module = importlib.import_module("{name}.{name}".format(name=pluginName))
-                        plugin = getattr(module, pluginName[0].upper() + pluginName[1:])
-                        self.COMPONENTS[pluginName.lower()] = plugin
-                    except Exception:
-                        print(PLUGIN_WARNING.format(pluginName))
-
-                        pluginsQuarantine = os.path.expanduser(PLUGINS_QUARANTINE)
-                        if not os.path.exists(pluginsQuarantine):
-                            os.makedirs(pluginsQuarantine)
-
-                        src = "{folder}/{name}".format(name=pluginName, folder=pluginsHome)
-                        dst = "{folder}/{name}".format(name=pluginName, folder=pluginsQuarantine)
-                        shutil.move(src, dst)
 
     def buildComponents(self, activations=None, ignores=None):
         """Constructs a list of components based on which are active and which should be ignored"""
