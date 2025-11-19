@@ -12,17 +12,9 @@ DOCKERIGNORE = """
 
 def buildDockerignore(config):
     """Builds the .dockerignore file based on values from the Config object"""
-
-    docker = DOCKERIGNORE
-
-    # Add the base level ignores for the project defined in the yaml
-    for ignore in config.ignores:
-        docker += "{ignore}\n".format(ignore=ignore)
-
-    # Pull in any additional dockerignore updates from the components
-    for component in config.components:
-        docker += component.appendDockerignore()
-
-    dockerignore = open(FILE_PATH.format(path=os.getcwd()), "w", encoding="utf-8")
-    dockerignore.write(docker)
-    dockerignore.close()
+    """TODO: Implement this function"""
+    path = FILE_PATH.format(path=os.getcwd())
+    with open(path, "w") as dockerignore_file:
+        dockerignore_file.write(DOCKERIGNORE)
+        for pattern in config.ignores:
+            dockerignore_file.write("{}\n".format(pattern))
