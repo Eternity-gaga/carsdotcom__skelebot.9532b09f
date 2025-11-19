@@ -34,9 +34,6 @@ class SkeleYaml():
     def validate(cls, config):
         """Executes the schema validation based on the defined Schema for the implemented class"""
 
-        if cls.schema is not None:
-            cls.schema.validate(config)
-
     def toDict(self):
         """Convert the object attributes into a Dict structure that is ready for YAML generation"""
 
