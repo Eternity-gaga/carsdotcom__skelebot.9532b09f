@@ -70,14 +70,20 @@ class ComponentFactory():
 
     def buildComponents(self, activations=None, ignores=None):
         """Constructs a list of components based on which are active and which should be ignored"""
-
-        activations = activations if activations is not None else [Activation.ALWAYS]
-        ignores = ignores if ignores is not None else []
         components = []
-        for component in list(self.COMPONENTS.values()):
-            if (component.activation in activations) and (component.__name__ not in ignores):
+    
+        # Convert ignores to lowercase for case-insensitive comparison
+        ignore_list = [ignore.lower() for ignore in (ignores or [])]
+    
+        for name, component in self.COMPONENTS.items():
+            # Skip if component is in ignore list
+            if name.lower() in ignore_list:
+                continue
+            
+            # Include if activations is None (all active) or component is in activations
+            if activations is None or name.lower() in [act.lower() for act in (activations or [])]:
                 components.append(component())
-
+            
         return components
 
     def buildComponent(self, name, data=None):
