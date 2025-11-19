@@ -41,14 +41,27 @@ class Artifact(SkeleYaml):
         Constuct the full versioned filename for the artifact with the given version number
         or without the number if it is a 'singular' artifact instead of a versioned artifact
         """
-        ext = self.file.split(".")[1]
-        ver_name = None
-        prefix = prefix if prefix is not None else ""
-        if (self.singular):
-            ver_name = self.SINGULAR_NAME.format(prefix=prefix, filename=self.name, ext=ext)
+        """TODO: Implement this function"""
+        import os
+        filename, ext = os.path.splitext(self.file)
+        ext = ext[1:]  # Remove the dot from extension
+    
+        if prefix is None:
+            prefix = ""
+    
+        if self.singular:
+            return self.SINGULAR_NAME.format(
+                prefix=prefix,
+                filename=filename,
+                ext=ext
+            )
         else:
-            ver_name = self.VERSIONED_NAME.format(prefix=prefix, filename=self.name, version=version, ext=ext)
-        return ver_name
+            return self.VERSIONED_NAME.format(
+                prefix=prefix,
+                filename=filename,
+                version=version,
+                ext=ext
+            )
 
 
 class Repository(Component):
