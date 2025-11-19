@@ -13,7 +13,6 @@ AWS_LOGIN_CMD_V2 = "aws ecr get-login-password --region {region} --profile {prof
 def execute(cmd, err_msg="Docker Command Failed", verbose=False):
     if verbose:
         print(INFO.format(cmd))
-    status = call(cmd, shell=True)
     if (status != 0):
         raise Exception(err_msg)
 
