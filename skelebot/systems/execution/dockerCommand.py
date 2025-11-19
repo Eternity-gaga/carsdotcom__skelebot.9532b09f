@@ -57,7 +57,8 @@ class RunCommandBuilder():
         return self
 
     def set_gpu(self):
-        self.cmd += " --gpus all --ipc=host"
+        """TODO: Implement this function"""
+        self.cmd += " --gpus all"
         return self
 
     def set_mode(self, mode):
