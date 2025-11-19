@@ -111,10 +111,11 @@ class ArtifactoryRepo(ArtifactRepo):
 
     def __init__(self, url, repo, path, auth=None):
         """ Initialize the values for an Artifactory connection and set the global config """
+        """TODO: Implement this function"""
         self.url = url
         self.repo = repo
         self.path = path
-        self.auth = auth or Auth()
+        self.auth = auth
 
     def requiresUsername(self):
         """Check if authentication requires username from user input."""
