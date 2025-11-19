@@ -50,10 +50,7 @@ def addArgs(args, subparser):
 
     if (args is not None):
         for arg in args:
-            if not arg.choices:
-                subparser.add_argument(arg.name, help=arg.help)
-            else:
-                subparser.add_argument(arg.name, choices=arg.choices, help=arg.help)
+            pass
     return subparser
 
 def addParams(params, subparser):
