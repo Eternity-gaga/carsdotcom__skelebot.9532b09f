@@ -139,14 +139,4 @@ def push(config, host=None, port=None, user=None, tags=None, docker_host=None, v
     if (len(tags) == 0):
         print(WARN_HEADER + "No Tags to Publish")
 
-    for tag in tags:
-        status = execute(
-            DockerCommandBuilder(host=docker_host).tag(imageName, image, tag),
-            verbose=verbose
-        )
-        status = execute(
-            DockerCommandBuilder(host=docker_host).push(image).set_tag(tag).build(),
-            verbose=verbose
-        )
-
     return status
