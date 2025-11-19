@@ -24,8 +24,6 @@ class Semver():
     def __lt__(self, other):
         """ Check if this semver is smaller (less recent) than another semver """
         lt = False
-        if (self.major < other.major) or ((self.major == other.major) and ((self.minor < other.minor) or ((self.minor == other.minor) and (self.patch < other.patch)))):
-            lt = True
 
         return lt
 
