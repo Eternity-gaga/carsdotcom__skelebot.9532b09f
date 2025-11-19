@@ -54,8 +54,6 @@ class SkeleYaml():
                 dct[key] = dctList
             elif (isinstance(value, dict)):
                 dctDict = {}
-                for item_key, item_value in value.items():
-                    dctDict[item_key] = item_value.toDict() if (isinstance(item_value, SkeleYaml)) else item_value
                 dct[key] = dctDict
 
         for key in removeList:
