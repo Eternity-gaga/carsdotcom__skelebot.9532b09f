@@ -79,7 +79,7 @@ def executeJob(config, args, job):
     else:
         if (not args.skip_build_global):
             buildDocker(config, host=host, verbose=args.verbose_global)
-        ports = sorted(list(set(config.ports + job.ports)))
+        ports = sorted(list(set(job.ports + config.ports)))
         status = runDocker(
             config, command, job.mode, ports, job.mappings, job.name, host=host,
             verbose=args.verbose_global
