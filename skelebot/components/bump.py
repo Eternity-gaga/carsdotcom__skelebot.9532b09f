@@ -24,14 +24,12 @@ class Bump(Component):
         Adds a parser for the bump command that takes in a single argument called version to define
         whether it should bump the major, minor, or patch version of the project
         """
-
-        helpMessage = "Bump the skelebot.yaml project version"
-        argHelp = "Select the version number that should be bumped"
-
-        parser = subparsers.add_parser("bump", help=helpMessage)
-        parser.add_argument("version", help=argHelp, choices=[MAJOR, MINOR, PATCH])
-
-        return subparsers
+        bump_parser = subparsers.add_parser("bump", help="Bump the project version (major, minor, or patch)")
+        bump_parser.add_argument(
+            "version",
+            choices=[MAJOR, MINOR, PATCH],
+            help="Which version number to bump (major, minor, or patch)"
+        )
 
     def execute(self, config, args, host=None):
         """
