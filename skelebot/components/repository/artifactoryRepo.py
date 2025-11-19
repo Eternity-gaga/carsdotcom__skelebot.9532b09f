@@ -42,12 +42,6 @@ class Auth(SkeleYaml):
         self.awsProfile = awsProfile
         self.awsRegion = awsRegion
 
-    def loadAwsCredentials(self):
-        """Load authentication credentials from AWS Secrets Manager."""
-        session = boto3.Session(profile_name=self.awsProfile)
-        client = session.client(service_name="secretsmanager", region_name=self.awsRegion)
-        return json.loads(client.get_secret_value(SecretId=self.awsSecret)["SecretString"])
-
     def getUsername(self):
         """ Prompt for an Artifactory username """
         return input("Please provide a valid Artifactory user: ")
