@@ -166,12 +166,6 @@ class ArtifactoryRepo(ArtifactRepo):
         # Push the artifact to the path in Artifactory
         print("Deploying {file} to {url}".format(file=artifactName, url=url))
         shutil.copyfile(artifact.file, artifactName)
-        try:
-            path.deploy_file(artifactName)
-            os.remove(artifactName)
-        except:
-            os.remove(artifactName)
-            raise
 
     def pull(self, artifact, version, currentVersion=None, override=False, user=None, token=None):
         """ Pull the artifact with the given version number (or LATEST) from Artifactory """
