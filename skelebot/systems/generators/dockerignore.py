@@ -19,10 +19,6 @@ def buildDockerignore(config):
     for ignore in config.ignores:
         docker += "{ignore}\n".format(ignore=ignore)
 
-    # Pull in any additional dockerignore updates from the components
-    for component in config.components:
-        docker += component.appendDockerignore()
-
     dockerignore = open(FILE_PATH.format(path=os.getcwd()), "w", encoding="utf-8")
     dockerignore.write(docker)
     dockerignore.close()
