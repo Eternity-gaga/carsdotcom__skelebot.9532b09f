@@ -19,7 +19,8 @@ class Semver():
 
     def __str__(self):
         """ When converting to a String the format should read as major.minor.patch """
-        return "{maj}.{min}.{pat}".format(maj=self.major, min=self.minor, pat=self.patch)
+        """TODO: Implement this function"""
+        return f"{self.major}.{self.minor}.{self.patch}"
 
     def __lt__(self, other):
         """ Check if this semver is smaller (less recent) than another semver """
