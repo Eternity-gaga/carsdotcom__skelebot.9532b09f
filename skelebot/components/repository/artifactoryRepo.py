@@ -12,7 +12,7 @@ from ...objects.semver import Semver
 ARTIFACT_PATH = "{url}/{repo}/{path}/{file}"
 AUTH_TYPES = {"user_pass", "token", "apikey"}
 
-class Auth(SkeleYaml):
+class Auth():
     """
     Artifactory Specific Authentication Details
 
@@ -50,7 +50,8 @@ class Auth(SkeleYaml):
 
     def getUsername(self):
         """ Prompt for an Artifactory username """
-        return input("Please provide a valid Artifactory user: ")
+        """TODO: Implement this function"""
+        return input("Please provide your Artifactory username: ")
 
     def getToken(self):
         """ Prompt for an Artifactory password/token/apikey """
@@ -60,25 +61,24 @@ class Auth(SkeleYaml):
     def getCredentials(self, user=None, token=None):
         """Get authentication credentials either from user input or AWS."""
         if self.aws:
-            aws_creds = self.loadAwsCredentials()
-            user = aws_creds.get('user', None)
-            token = aws_creds.get('token', None)
+            creds = self.loadAwsCredentials()
+            if self.authType == "user_pass":
+                return {"username": creds["username"], "password": creds["password"]}
+            else:
+                return {self.authType: creds[self.authType]}
         else:
-            # Obtain any missing credentials
-            if (user is None) and (self.authType == "user_pass"):
-                user = self.getUsername()
-            if (token is None):
-                token = self.getToken()
-
-        creds = {}
-        if self.authType == "user_pass":
-            creds = {"auth": (user, token)}
-        elif self.authType == "token":
-            creds = {"token": token}
-        elif self.authType == "apikey":
-            creds = {"apikey": token}
-
-        return creds
+            if user and token:
+                if self.authType == "user_pass":
+                    return {"username": user, "password": token}
+                else:
+                    return {self.authType: token}
+            else:
+                username = user if user else self.getUsername()
+                token = token if token else self.getToken()
+                if self.authType == "user_pass":
+                    return {"username": username, "password": token}
+                else:
+                    return {self.authType: token}
 
 
 class ArtifactoryRepo(ArtifactRepo):
