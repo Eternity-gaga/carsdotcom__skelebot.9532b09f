@@ -28,9 +28,11 @@ class S3Repo(ArtifactRepo):
 
     def connect(self):
         """ Establish connection to S3 with region and profile and return the client"""
-        session = boto3.Session(profile_name=self.profile, region_name=self.region)
-        client = session.client('s3')
-        return client
+        if self.profile:
+            session = boto3.Session(profile_name=self.profile)
+            return session.client('s3', region_name=self.region)
+        else:
+            return boto3.client('s3', region_name=self.region)
 
     def push(self, artifact, version, force=False, user=None, token=None, prefix=None):
         """ Push an artifact to S3 with the given version number """
