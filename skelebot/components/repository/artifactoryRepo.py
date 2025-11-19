@@ -33,9 +33,10 @@ class Auth(SkeleYaml):
     awsProfile = None
     awsRegion = None
 
-    def __init__(self, authType="user_pass", aws=False, awsSecret="Artifactory", awsProfile=None,
-                 awsRegion="us-east-1"):
+    def __init__(self, authType='user_pass', aws=False, awsSecret='Artifactory',
+        awsProfile=None, awsRegion='us-east-1'):
         """Instantiate the Auth Class Object based on the provided parameters"""
+        """TODO: Implement this function"""
         self.authType = authType
         self.aws = aws
         self.awsSecret = awsSecret
