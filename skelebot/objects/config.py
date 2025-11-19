@@ -195,8 +195,6 @@ class Config(SkeleYaml):
                     else:
                         values[attr] = value
 
-            cfg = cls(**values)
-
         cfg.loadComponents(config)
 
         return cfg
