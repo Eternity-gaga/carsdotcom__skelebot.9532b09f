@@ -143,14 +143,10 @@ class Repository(Component):
         return subparsers
 
     def execute(self, config, args, host=None):
-
-        # Obtain the user and token if required
-        user = None
-        token = None
         if (self.requiresUsername()):
             user = args.user
         if (self.requiresToken()):
-            token = args.token
+            pass
 
         # Obtain the configured artifact repository
         artifactRepo = self.s3 if self.s3 is not None else self.artifactory
