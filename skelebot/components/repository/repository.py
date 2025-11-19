@@ -72,41 +72,8 @@ class Repository(Component):
     s3 = None
     artifactory = None
 
-    @classmethod
-    def load(cls, config):
-        """Instantiate the Repository Class Object based on a config dict"""
-
-        cls.validate(config)
-
-        s3 = None
-        artifactory = None
-        if ("s3" in config):
-            s3 = S3Repo.load(config["s3"])
-        elif ("artifactory" in config):
-            artifactory = ArtifactoryRepo.load(config["artifactory"])
-        else:
-            raise SchemaError(None, "Repository must contain 's3' or 'artifactory' config")
-
-        artifactDicts = config["artifacts"]
-        artifacts = []
-        for artifact in artifactDicts:
-            newArtifact = Artifact.load(artifact)
-            artifacts.append(newArtifact)
-
-        return cls(artifacts, s3, artifactory)
-
-    def __init__(self, artifacts=None, s3=None, artifactory=None):
-        """Instantiate the Repository Class Object based on the provided parameters"""
-
-        self.artifacts = artifacts if artifacts is not None else []
-        self.s3 = s3
-        self.artifactory = artifactory
-
     def requiresUsername(self):
         return (self.artifactory is not None) and (self.artifactory.requiresUsername())
-
-    def requiresToken(self):
-        return (self.artifactory is not None) and (self.artifactory.requiresToken())
 
     def addParsers(self, subparsers):
         """
@@ -141,6 +108,39 @@ class Repository(Component):
             parser.add_argument("-t", "--token", help="Auth password/token/apikey for Artifactory")
 
         return subparsers
+
+    def __init__(self, artifacts=None, s3=None, artifactory=None):
+        """Instantiate the Repository Class Object based on the provided parameters"""
+
+        self.artifacts = artifacts if artifacts is not None else []
+        self.s3 = s3
+        self.artifactory = artifactory
+
+    def requiresToken(self):
+        return (self.artifactory is not None) and (self.artifactory.requiresToken())
+
+    @classmethod
+    def load(cls, config):
+        """Instantiate the Repository Class Object based on a config dict"""
+
+        cls.validate(config)
+
+        s3 = None
+        artifactory = None
+        if ("s3" in config):
+            s3 = S3Repo.load(config["s3"])
+        elif ("artifactory" in config):
+            artifactory = ArtifactoryRepo.load(config["artifactory"])
+        else:
+            raise SchemaError(None, "Repository must contain 's3' or 'artifactory' config")
+
+        artifactDicts = config["artifacts"]
+        artifacts = []
+        for artifact in artifactDicts:
+            newArtifact = Artifact.load(artifact)
+            artifacts.append(newArtifact)
+
+        return cls(artifacts, s3, artifactory)
 
     def execute(self, config, args, host=None):
 
