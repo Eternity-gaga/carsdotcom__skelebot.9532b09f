@@ -48,9 +48,6 @@ def buildArgs(argParams, args):
             if (isinstance(value, str)):
                 value = f"'{value}'" if (" " in value) else value
 
-            if (value is not None):
-                argString += " {}".format(value)
-
     return argString
 
 def buildParams(jobParams, args):
