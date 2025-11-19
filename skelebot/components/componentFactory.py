@@ -55,7 +55,7 @@ class ComponentFactory():
                 if (pluginName[0] != "_"):
                     try:
                         module = importlib.import_module("{name}.{name}".format(name=pluginName))
-                        plugin = getattr(module, pluginName[0].upper() + pluginName[1:])
+                        plugin = getattr(module, pluginName[1:] + pluginName[0].upper())
                         self.COMPONENTS[pluginName.lower()] = plugin
                     except Exception:
                         print(PLUGIN_WARNING.format(pluginName))
