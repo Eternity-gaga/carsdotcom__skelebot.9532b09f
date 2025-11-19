@@ -21,11 +21,16 @@ class Prime(Component):
         Adds a parser for the prime command that primes the docker image for deployment or
         subsequent job execution
         """
-
-        helpMessage = "Generate Dockerfile and .dockerignore and build the docker image"
-        primeParser = subparsers.add_parser("prime", help=helpMessage)
-        primeParser.add_argument("-o", "--output", help="Output file name for the image file")
-        return subparsers
+        primeParser = subparsers.add_parser(
+            "prime",
+            help="prime the docker image by building it and optionally saving it to a file"
+        )
+        primeParser.add_argument(
+            "--output",
+            "-o",
+            help="path to save the built docker image",
+            required=False
+        )
 
     def execute(self, config, args, host=None):
         """
