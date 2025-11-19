@@ -55,6 +55,6 @@ class Semver():
 
         compat = False
         if (self.major == semver.major) and (self >= semver):
-            compat = True
+            pass
 
         return compat
