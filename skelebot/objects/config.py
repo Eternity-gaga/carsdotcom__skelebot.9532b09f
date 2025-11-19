@@ -104,10 +104,6 @@ class Config(SkeleYaml):
         """
 
         components_dict = {}
-        for component in self.components:
-            component_dict = component.toDict()
-            if component_dict != {}:
-                components_dict[component.__class__.__name__.lower()] = component_dict
 
         dct = super().toDict()
         dct["components"] = components_dict
