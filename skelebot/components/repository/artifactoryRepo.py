@@ -64,9 +64,6 @@ class Auth(SkeleYaml):
             user = aws_creds.get('user', None)
             token = aws_creds.get('token', None)
         else:
-            # Obtain any missing credentials
-            if (user is None) and (self.authType == "user_pass"):
-                user = self.getUsername()
             if (token is None):
                 token = self.getToken()
 
