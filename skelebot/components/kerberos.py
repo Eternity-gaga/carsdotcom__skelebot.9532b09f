@@ -9,22 +9,17 @@ class Kerberos(Component):
 
     Provides the ability authentice with Kerberos HDFS based on user config
     """
-
     activation = Activation.CONFIG
-
-    schema = Schema({
-        'krbConf': And(str, error='Kerberos \'krbConf\' must be a String'),
-        'keytab': And(str, error='Kerberos \'keytab\' must be a String'),
-        'hdfsUser': And(str, error='Kerberos \'hdfsUser\' must be a String')
-    }, ignore_extra_keys=True)
-
+    schema = Schema({'krbConf': And(str, error=
+        "Kerberos 'krbConf' must be a String"), 'keytab': And(str, error=
+        "Kerberos 'keytab' must be a String"), 'hdfsUser': And(str, error=
+        "Kerberos 'hdfsUser' must be a String")}, ignore_extra_keys=True)
     krbConf = None
     keytab = None
     hdfsUser = None
 
     def __init__(self, krbConf=None, keytab=None, hdfsUser=None):
         """Initialize the kerberos auth details when constructing the component object"""
-
         self.krbConf = krbConf
         self.keytab = keytab
         self.hdfsUser = hdfsUser
@@ -36,12 +31,12 @@ class Kerberos(Component):
         Appends copy commands to the Dockerfile in order to add the needed Kerberos files to the
         correct location based on the config
         """
-
-        dockerfile = ""
-        if (self.krbConf is not None) and (self.keytab is not None):
-            dockerfile += "COPY {krb} /etc/krb5.conf\n".format(krb=self.krbConf)
-            dockerfile += "COPY {keytab} /krb/auth.keytab\n".format(keytab=self.keytab)
-        return dockerfile
+        commands = []
+        if self.krbConf:
+            commands.append(f"COPY {self.krbConf} /etc/krb5.conf")
+        if self.keytab:
+            commands.append(f"COPY {self.keytab} /etc/security/keytabs/{self.hdfsUser}.keytab")
+        return "\n".join(commands)
 
     def prependCommand(self, job, native):
         """
@@ -50,5 +45,6 @@ class Kerberos(Component):
         If run inside of docker, execute the init.sh script with the username in order to
         initialize krb auth so that the user can access HDFS inside the container
         """
-
-        return "/./krb/init.sh {user}".format(user=self.hdfsUser) if native is False else None
+        if not native:
+            return f"/bin/bash /init.sh {self.hdfsUser}"
+        return ""
