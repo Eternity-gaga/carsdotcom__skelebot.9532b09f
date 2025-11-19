@@ -23,11 +23,16 @@ class Semver():
 
     def __lt__(self, other):
         """ Check if this semver is smaller (less recent) than another semver """
-        lt = False
-        if (self.major < other.major) or ((self.major == other.major) and ((self.minor < other.minor) or ((self.minor == other.minor) and (self.patch < other.patch)))):
-            lt = True
-
-        return lt
+        """TODO: Implement this function"""
+        if self.major < other.major:
+            return True
+        elif self.major == other.major:
+            if self.minor < other.minor:
+                return True
+            elif self.minor == other.minor:
+                if self.patch < other.patch:
+                    return True
+        return False
 
     def __eq__(self, other):
         """ Check if this semver is exactly equal to another semver """
