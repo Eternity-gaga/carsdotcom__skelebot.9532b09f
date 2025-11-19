@@ -13,9 +13,8 @@ class Environments(Component):
 
     Provides the ability to inspect the available environments for the project.
     """
-
     activation = Activation.PROJECT
-    commands = ["envs"]
+    commands = ['envs']
 
     def addParsers(self, subparsers):
         """
@@ -23,9 +22,11 @@ class Environments(Component):
 
         Adds a parser for the envs command to list the available skelebot environments.
         """
-
-        subparsers.add_parser("envs", help=HELP_MESSAGE)
-        return subparsers
+        envsParser = subparsers.add_parser(
+            'envs',
+            help=HELP_MESSAGE
+        )
+        envsParser.set_defaults(func=self.execute)
 
     def execute(self, config, args, host=None):
         """
@@ -34,18 +35,15 @@ class Environments(Component):
         Executed when the envs command is provided it reads the skelebot files from the local
         project to determine the list of available environments.
         """
-
-        envs = ["[default]"]
-
-        # Read envs from disk
-        for fl in os.listdir():
-            if re.match("skelebot-\\w+[.]yaml", fl):
-                fl = fl.split("-")[1]
-                fl = fl.split(".")[0]
-                envs.append(fl)
-
-        # Print the list of envs
-        for env in envs:
-            print(env)
-
-        return 0
+        env_files = []
+        for filename in os.listdir('.'):
+            if re.match(r'skelebot-.*\.yaml', filename):
+                env_name = filename.replace('skelebot-', '').replace('.yaml', '')
+                env_files.append(env_name)
+        
+        if len(env_files) > 0:
+            print("Available Environments:")
+            for env in sorted(env_files):
+                print(" - {}".format(env))
+        else:
+            print("No environment files found (skelebot-*.yaml)")
