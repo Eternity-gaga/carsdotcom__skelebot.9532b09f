@@ -8,7 +8,7 @@ from .component import Activation
 from ..common import LANGUAGE_IMAGE, PYTHON_VERSIONS, DEPRECATED_VERSIONS, DEPRECATION_WARNING
 from ..components.componentFactory import ComponentFactory
 
-class Config(SkeleYaml):
+class Config():
     """
     Root Config Class for Skelebot YAML File
 
