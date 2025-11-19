@@ -44,9 +44,19 @@ class Auth(SkeleYaml):
 
     def loadAwsCredentials(self):
         """Load authentication credentials from AWS Secrets Manager."""
-        session = boto3.Session(profile_name=self.awsProfile)
-        client = session.client(service_name="secretsmanager", region_name=self.awsRegion)
-        return json.loads(client.get_secret_value(SecretId=self.awsSecret)["SecretString"])
+        session = boto3.Session(profile_name=self.awsProfile, region_name=self.awsRegion)
+        client = session.client('secretsmanager')
+    
+        try:
+            secret_response = client.get_secret_value(SecretId=self.awsSecret)
+            secret_value = json.loads(secret_response['SecretString'])
+        
+            return {
+                'user': secret_value.get('user'),
+                'token': secret_value.get('token')
+            }
+        except Exception as e:
+            raise RuntimeError(f"Failed to load AWS credentials: {str(e)}")
 
     def getUsername(self):
         """ Prompt for an Artifactory username """
@@ -60,15 +70,15 @@ class Auth(SkeleYaml):
     def getCredentials(self, user=None, token=None):
         """Get authentication credentials either from user input or AWS."""
         if self.aws:
-            aws_creds = self.loadAwsCredentials()
-            user = aws_creds.get('user', None)
-            token = aws_creds.get('token', None)
-        else:
             # Obtain any missing credentials
             if (user is None) and (self.authType == "user_pass"):
                 user = self.getUsername()
             if (token is None):
                 token = self.getToken()
+        else:
+            aws_creds = self.loadAwsCredentials()
+            user = aws_creds.get('user', None)
+            token = aws_creds.get('token', None)
 
         creds = {}
         if self.authType == "user_pass":

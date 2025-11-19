@@ -128,8 +128,6 @@ class Repository(Component):
         parser.add_argument("-p", "--prefix", help="Prefix the artifact name or names with text")
         if (self.requiresUsername()):
             parser.add_argument("-u", "--user", help="Auth user for Artifactory")
-        if (self.requiresToken()):
-            parser.add_argument("-t", "--token", help="Auth password/token/apikey for Artifactory")
 
         parser = subparsers.add_parser("pull", help="Pull an artifact from {}".format(repo))
         parser.add_argument("artifact", choices=artifactNames)
