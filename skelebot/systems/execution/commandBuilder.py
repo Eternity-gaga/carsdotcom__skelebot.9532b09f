@@ -25,15 +25,6 @@ def build(config, job, args, native=False):
     if not ext == "None":
         params += buildParams(config.params, args)
 
-    # Construct the pre-run and post-run commands from the components
-    for component in config.components:
-        preCmd = component.prependCommand(job, native)
-        postCmd = component.appendCommand(job, native)
-        if (preCmd is not None):
-            pre += "{cmd} && ".format(cmd=preCmd)
-        if (postCmd is not None):
-            post += " && {cmd}".format(cmd=postCmd)
-
     command = COMMAND.format(extCommand=EXT_COMMAND[ext], file=job.source, args=arguments,
                              params=params, pre=pre, post=post)
     return command
@@ -55,12 +46,9 @@ def buildArgs(argParams, args):
 
 def buildParams(jobParams, args):
     """Build the list of parameters that are passed through to the command"""
-
-    paramString = ""
     if (jobParams is not None):
         for param in jobParams:
             dash_prefix = '--' if len(param.name) > 1 else '-'
-            value = args.get(param.name.replace("-", "_"), param.default)
             if (isinstance(value, str)):
                 value = f"'{value}'" if (" " in value) else value
 
@@ -69,7 +57,7 @@ def buildParams(jobParams, args):
                     paramString += " {dash_prefix}{name}".format(dash_prefix=dash_prefix, name=param.name)
             elif (value is not None):
                 if (param.accepts == "list"):
-                    value = " ".join(map(str, value))
+                    pass
                 paramString += " {dash_prefix}{name} {value}".format(dash_prefix=dash_prefix, name=param.name, value=value)
 
     return paramString
