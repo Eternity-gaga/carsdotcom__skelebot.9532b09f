@@ -51,50 +51,52 @@ class S3Repo(ArtifactRepo):
         # Upload the artifact with the versioned name
         client.upload_file(artifact.file, bucket, path)
 
-    def pull(self, artifact, version, currentVersion=None, override=False, user=None, token=None, in_memory=False):
+    def pull(self, artifact, version, currentVersion=None, override=False, user
+        =None, token=None, in_memory=False):
         """ Pull an artifact from S3 with the given version or the LATEST compatible version """
-
-        # Identify the latest compatible version
         client = self.connect()
-        if (version == "LATEST") and (artifact.singular == False):
-            version = None
-            currentSemver = Semver(currentVersion)
-            ext = artifact.file.split(".")[1]
-            prefix = "{name}_v{major}".format(name=artifact.name, major=currentSemver.major)
-
-            bucket_parts = self.bucket.split("/")
-            bucket = bucket_parts[0]
-            bucket_parts.append(prefix)
-            path = "/".join(bucket_parts[1:])
-            response = client.list_objects_v2(Bucket=bucket, Prefix=path)
-
-            # Iterate through all the artifacts int he bucket
-            for content in response["Contents"]:
-                artifactName = str(content["Key"]).split("/")[-1]
-                artifactSemver = Semver(artifactName.split("_v")[-1].split(ext)[0])
-
-                # Find the most recent backward compatible version AKA Latest Compatible Version (LCV)
-                if (currentSemver.isBackwardCompatible(artifactSemver)) and ((version is None) or (version < artifactSemver)):
-                    version = artifactSemver
-
-            # Raise an error if no LCV is found
-            if (version is None):
-                raise RuntimeError(self.ERROR_NOT_COMPATIBLE)
-
-        # Download the artifact based on the version provided or LCV
-        artifactName = artifact.getVersionedName(version)
-        dest = artifact.file if (override) else artifactName
-
+    
+        # Construct bucket and path
         bucket_parts = self.bucket.split("/")
         bucket = bucket_parts[0]
-        bucket_parts.append(artifactName)
+    
+        # Handle version resolution
+        if version == "LATEST":
+            if currentVersion is None:
+                raise ValueError("currentVersion must be specified when using LATEST")
+        
+            # List all versions and find the latest compatible one
+            prefix = f"{artifact.name}-"
+            response = client.list_objects_v2(Bucket=bucket, Prefix=prefix)
+            if "Contents" not in response:
+                raise RuntimeError("No versions found for artifact")
+            
+            versions = []
+            for obj in response["Contents"]:
+                try:
+                    ver = Semver.fromString(obj["Key"].split("-")[-1])
+                    if ver.isCompatible(currentVersion):
+                        versions.append(ver)
+                except:
+                    continue
+                
+            if not versions:
+                raise RuntimeError("No compatible versions found")
+            
+            version = str(max(versions))
+    
+        # Construct full path
+        bucket_parts.append(artifact.getVersionedName(version))
         path = "/".join(bucket_parts[1:])
-
-        obj = None
-        if (in_memory == True):
-            obj = client.get_object(Bucket=bucket, Key=path)
-            obj = obj['Body'].read()
+    
+        # Check if file exists locally and handle override
+        if not override and artifact.exists():
+            raise RuntimeError("File already exists locally and override is False")
+    
+        # Download the file
+        if in_memory:
+            response = client.get_object(Bucket=bucket, Key=path)
+            return response["Body"].read()
         else:
-            client.download_file(bucket, path, dest)
-
-        return obj
+            client.download_file(bucket, path, artifact.file)
+            return None
