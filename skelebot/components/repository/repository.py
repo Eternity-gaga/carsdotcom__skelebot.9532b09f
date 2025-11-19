@@ -102,12 +102,6 @@ class Repository(Component):
         self.s3 = s3
         self.artifactory = artifactory
 
-    def requiresUsername(self):
-        return (self.artifactory is not None) and (self.artifactory.requiresUsername())
-
-    def requiresToken(self):
-        return (self.artifactory is not None) and (self.artifactory.requiresToken())
-
     def addParsers(self, subparsers):
         """
         SkeleParser Hook
