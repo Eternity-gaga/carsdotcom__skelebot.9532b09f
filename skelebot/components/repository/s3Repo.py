@@ -3,7 +3,7 @@ from schema import Schema, And, Optional
 from .artifactRepo import ArtifactRepo
 from ...objects.semver import Semver
 
-class S3Repo(ArtifactRepo):
+class S3Repo():
     """
     S3 File System Class
 
