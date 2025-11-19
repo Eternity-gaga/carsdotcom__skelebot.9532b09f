@@ -74,10 +74,7 @@ def build(config, host=None, verbose=False):
 
 def run(config, command, mode, ports, mappings, task, host=None, verbose=False):
     """Run the Docker Container from the Image with the provided command"""
-
-    image = config.getImageName()
     run_name = "{image}-{job}".format(image=image, job=task)
-    runCMD = DockerCommandBuilder(host=host).run(image).set_name(run_name).set_rm().set_mode(mode)
 
     if config.gpu:
         runCMD = runCMD.set_gpu()
@@ -107,9 +104,7 @@ def run(config, command, mode, ports, mappings, task, host=None, verbose=False):
     # Assuming the image was built without errors, run the container with the given command
     if config.primaryExe == "ENTRYPOINT":
         commandParts = command.split(" ")
-        command = commandParts.pop(0)
         parameters = " ".join(commandParts)
-        runCMD = runCMD.set_entrypoint(parameters)
 
     return execute(runCMD.build(command), verbose=verbose)
 
