@@ -119,34 +119,58 @@ def save(config, filename="image.img", host=None, verbose=False):
     cmd = DockerCommandBuilder(host=host).save(config.getImageName()).set_output(filename).build()
     return execute(cmd, verbose=verbose)
 
-def push(config, host=None, port=None, user=None, tags=None, docker_host=None, verbose=False, omit_latest=False, omit_version=False):
+def push(config, host=None, port=None, user=None, tags=None, docker_host=
+    None, verbose=False, omit_latest=False, omit_version=False):
     """Tag with version and latest and push the project Image to the provided Docker Image Host"""
-
-    imageName = config.getImageName()
-    port = ":{port}".format(port=port) if port is not None else ""
-    host = "{host}{port}/".format(host=host, port=port) if host is not None else ""
-    user = "{user}/".format(user=user) if user is not None else ""
-    image = "{host}{user}{name}".format(host=host, user=user, name=imageName)
-
-    tags = [] if tags is None else tags
-    if (omit_version == False):
-        tags = tags + [config.version]
-    if (omit_latest == False):
-        tags = tags + ["latest"]
-
-    status = 0
-
-    if (len(tags) == 0):
-        print(WARN_HEADER + "No Tags to Publish")
-
-    for tag in tags:
-        status = execute(
-            DockerCommandBuilder(host=docker_host).tag(imageName, image, tag),
-            verbose=verbose
-        )
-        status = execute(
-            DockerCommandBuilder(host=docker_host).push(image).set_tag(tag).build(),
-            verbose=verbose
-        )
-
-    return status
+    """TODO: Implement this function"""
+    image_name = config.getImageName()
+    repo = []
+    
+    if user:
+        repo.append(user)
+    if host:
+        if port:
+            host = f"{host}:{port}"
+        repo.append(host)
+    
+    if not repo:
+        raise ValueError("No host specified for pushing image")
+    
+    repository = "/".join(repo)
+    if not repository.startswith(("http://", "https://")):
+        repository = repository.rstrip("/") + "/"
+    
+    # Get custom tags if provided, otherwise use empty list
+    custom_tags = tags if tags else []
+    
+    # Prepare all tags to push
+    tags_to_push = []
+    
+    # Add version tag unless omitted
+    if not omit_version and config.version:
+        tags_to_push.append(config.version)
+    
+    # Add latest tag unless omitted
+    if not omit_latest:
+        tags_to_push.append("latest")
+    
+    # Add any custom tags
+    tags_to_push.extend(custom_tags)
+    
+    if not tags_to_push:
+        raise ValueError("No tags specified for pushing image")
+    
+    # Build and execute tag and push commands for each tag
+    builder = DockerCommandBuilder(host=docker_host)
+    for tag in tags_to_push:
+        target_image = f"{repository}{image_name}:{tag}"
+        
+        # Tag the image
+        tag_cmd = builder.tag(image_name, target_image)
+        execute(tag_cmd, err_msg=f"Failed to tag image as {target_image}", verbose=verbose)
+        
+        # Push the tagged image
+        push_cmd = builder.push(target_image)
+        execute(push_cmd, err_msg=f"Failed to push image {target_image}", verbose=verbose)
+    
+    return 0
