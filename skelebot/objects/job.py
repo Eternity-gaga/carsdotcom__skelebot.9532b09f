@@ -39,22 +39,6 @@ class Job(SkeleYaml):
     mappings = None
     ports = None
 
-    def __init__(self, name=None, source=None, mode=None, native=None, host=None, help=None,
-                    args=None, params=None, ignores=None, mappings=None, ports=None):
-        """Initialize the job object with all provided optional attributes"""
-
-        self.name = name
-        self.source = source
-        self.help = help
-        self.mode = mode if mode is not None else "i"
-        self.native = native if native is not None else "optional"
-        self.host = host
-        self.args = args if args is not None else []
-        self.params = params if params is not None else []
-        self.ignores = ignores if ignores is not None else []
-        self.mappings = mappings if mappings is not None else []
-        self.ports = ports if ports is not None else []
-
     @classmethod
     def load(cls, config):
         """
@@ -76,3 +60,19 @@ class Job(SkeleYaml):
                     values[attr] = config[attr]
 
         return cls(**values)
+
+    def __init__(self, name=None, source=None, mode=None, native=None, host=None, help=None,
+                    args=None, params=None, ignores=None, mappings=None, ports=None):
+        """Initialize the job object with all provided optional attributes"""
+
+        self.name = name
+        self.source = source
+        self.help = help
+        self.mode = mode if mode is not None else "i"
+        self.native = native if native is not None else "optional"
+        self.host = host
+        self.args = args if args is not None else []
+        self.params = params if params is not None else []
+        self.ignores = ignores if ignores is not None else []
+        self.mappings = mappings if mappings is not None else []
+        self.ports = ports if ports is not None else []
