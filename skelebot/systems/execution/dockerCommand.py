@@ -3,19 +3,25 @@
 EP_COMMAND = " {command} {image} {parameters}"
 EX_COMMAND = " {image} /bin/bash -c \"{command}\""
 
-class SaveCommandBuilder():
+class SaveCommandBuilder:
     cmd = None
     image = None
 
     def __init__(self, cmd, image):
-        self.image = image
+        """Initialize the SaveCommandBuilder with base command and image name"""
         self.cmd = cmd + " save"
+        self.image = image
+        self.filename = None
 
     def set_output(self, filename):
-        self.cmd += " -o {}".format(filename)
+        """Set the output filename for the saved image"""
+        self.filename = filename
         return self
 
     def build(self):
+        """Build the final docker save command"""
+        if self.filename is not None:
+            self.cmd += " -o {}".format(self.filename)
         self.cmd += " {}".format(self.image)
         return self.cmd
 
