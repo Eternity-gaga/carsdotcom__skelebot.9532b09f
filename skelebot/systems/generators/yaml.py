@@ -68,8 +68,11 @@ def readYaml(env=None):
 
 def override(orig, over):
     """Override one dictionary with data from another dictionary"""
-
-    merged = copy.deepcopy(orig)
-    for k, v2 in over.items():
-        merged[k] = copy.deepcopy(v2)
-    return merged
+    """TODO: Implement this function"""
+    result = copy.deepcopy(orig)
+    for key, value in over.items():
+        if key in result and isinstance(result[key], dict) and isinstance(value, dict):
+            result[key] = override(result[key], value)
+        else:
+            result[key] = value
+    return result
