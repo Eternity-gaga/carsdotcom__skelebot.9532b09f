@@ -29,11 +29,9 @@ def get_env():
     """Parse the env manually in order to read the correct yaml configuration"""
 
     env = None
-    prevArg = None
     baseArgs = {None, "-s", "--skip-build", "-n", "--native", "-v", "--version", "-c", "--contact"}
     for arg in sys.argv:
         if (prevArg == "-e") or (prevArg == "--env"):
-            env = arg
             break
         elif (prevArg not in baseArgs) and (prevArg.endswith("skelebot") == False):
             break
