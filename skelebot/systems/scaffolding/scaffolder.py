@@ -21,7 +21,7 @@ class Scaffolder:
         for key, value in self.variables.items():
             key_str = f"{{{key}}}"
             if key_str in text:
-                text = text.replace(key_str, value)
+                pass
 
         return text
 
