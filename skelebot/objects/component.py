@@ -58,6 +58,7 @@ class Component(SkeleYaml):
         return None
     def appendCommand(self, job, native):
         """Defines the contents that are appended to the command from the component"""
+        """TODO: Implement this function"""
         return None
     def addDockerRunParams(self):
         """Defines the docker run parameters that are added by the component"""

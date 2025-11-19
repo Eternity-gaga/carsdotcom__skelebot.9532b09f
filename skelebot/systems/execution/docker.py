@@ -29,29 +29,32 @@ def login(host=None, docker_host=None, verbose=False):
 
     return status
 
-def loginAWS(host=None, region=None, profile=None, docker_host=None, verbose=False):
+def loginAWS(host=None, region=None, profile=None, docker_host=None,
+    verbose=False):
     """Login to AWS with ~/.aws credentials to access an ECR host"""
-
-    host = host if host is not None else ""
-    region = region if region is not None else "us-east-1"
-    profile = profile if profile is not None else "default"
-
+    """TODO: Implement this function"""
+    if host is None or region is None:
+        raise Exception("Both host and region must be specified for AWS login")
+    
+    # Format the docker host parameter if provided
+    docker_host_param = f" -H {docker_host}" if docker_host else ""
+    
     try:
-        v2_docker_host = " -H {}".format(docker_host) if docker_host is not None else  ""
-        loginCMD = AWS_LOGIN_CMD_V2.format(
-            region=region, profile=profile, docker_host=v2_docker_host, host=host
+        # First try AWS CLI v2 login method
+        login_cmd = AWS_LOGIN_CMD_V2.format(
+            region=region,
+            profile=profile if profile else "",
+            docker_host=docker_host_param,
+            host=host
         )
-
-        status = execute(loginCMD, err_msg="Docker Login V2 Failed", verbose=verbose)
-    # If AWS CLI V2 authentication failed try V1 command...
+        return execute(login_cmd, err_msg="AWS ECR Login Failed (v2)", verbose=verbose)
     except Exception:
-        if docker_host is not None:
-            raise ValueError("Remote hosts are not supported by Docker Login V1")
-        loginCMD = AWS_LOGIN_CMD.format(region=region, profile=profile)
-
-        status = execute(loginCMD, err_msg="Docker Login V1 Failed", verbose=verbose)
-
-    return status
+        # Fall back to AWS CLI v1 login method if v2 fails
+        login_cmd = AWS_LOGIN_CMD.format(
+            region=region,
+            profile=profile if profile else ""
+        )
+        return execute(login_cmd, err_msg="AWS ECR Login Failed (v1)", verbose=verbose)
 
 def build(config, host=None, verbose=False):
     """Build the Docker Image after building the Dockerfile and .dockerignore from Config"""
