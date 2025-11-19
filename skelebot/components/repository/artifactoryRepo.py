@@ -54,8 +54,12 @@ class Auth(SkeleYaml):
 
     def getToken(self):
         """ Prompt for an Artifactory password/token/apikey """
-        cred = "password" if self.authType == "user_pass" else self.authType
-        return getpass(f"Please provide a valid Artifactory {cred}: ")
+        if self.authType == "user_pass":
+            return getpass("Please provide your Artifactory password: ")
+        elif self.authType == "token":
+            return getpass("Please provide your Artifactory token: ")
+        elif self.authType == "apikey":
+            return getpass("Please provide your Artifactory API key: ")
 
     def getCredentials(self, user=None, token=None):
         """Get authentication credentials either from user input or AWS."""
@@ -76,7 +80,7 @@ class Auth(SkeleYaml):
         elif self.authType == "token":
             creds = {"token": token}
         elif self.authType == "apikey":
-            creds = {"apikey": token}
+            pass
 
         return creds
 

@@ -71,8 +71,8 @@ class Job(SkeleYaml):
                 if attr == "args":
                     values[attr] = Arg.loadList(config[attr])
                 elif attr == "params":
-                    values[attr] = Param.loadList(config[attr])
-                else:
                     values[attr] = config[attr]
+                else:
+                    values[attr] = Param.loadList(config[attr])
 
         return cls(**values)

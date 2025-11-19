@@ -28,9 +28,11 @@ class S3Repo(ArtifactRepo):
 
     def connect(self):
         """ Establish connection to S3 with region and profile and return the client"""
-        session = boto3.Session(profile_name=self.profile, region_name=self.region)
-        client = session.client('s3')
-        return client
+        if self.profile:
+            session = boto3.Session(profile_name=self.profile)
+            return session.client('s3', region_name=self.region)
+        else:
+            return boto3.client('s3', region_name=self.region)
 
     def push(self, artifact, version, force=False, user=None, token=None, prefix=None):
         """ Push an artifact to S3 with the given version number """
@@ -42,11 +44,6 @@ class S3Repo(ArtifactRepo):
 
         # If the object exists and we are not force pushing, raise an error
         client = self.connect()
-        if (not force):
-            response = client.list_objects_v2(Bucket=bucket, Prefix=path)
-            if ("Contents" in response.keys()):
-                print(response["Contents"][0]["Key"])
-                raise RuntimeError(self.ERROR_ALREADY_PUSHED)
 
         # Upload the artifact with the versioned name
         client.upload_file(artifact.file, bucket, path)
@@ -91,10 +88,5 @@ class S3Repo(ArtifactRepo):
         path = "/".join(bucket_parts[1:])
 
         obj = None
-        if (in_memory == True):
-            obj = client.get_object(Bucket=bucket, Key=path)
-            obj = obj['Body'].read()
-        else:
-            client.download_file(bucket, path, dest)
 
         return obj
