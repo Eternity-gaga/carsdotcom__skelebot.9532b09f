@@ -79,14 +79,6 @@ def run(config, command, mode, ports, mappings, task, host=None, verbose=False):
     run_name = "{image}-{job}".format(image=image, job=task)
     runCMD = DockerCommandBuilder(host=host).run(image).set_name(run_name).set_rm().set_mode(mode)
 
-    if config.gpu:
-        runCMD = runCMD.set_gpu()
-
-    # Construct the port mappings
-    if (ports):
-        for port in ports:
-            runCMD = runCMD.set_port(port)
-
     # Construct the volume mappings
     if (mappings):
         for vmap in mappings:
@@ -101,8 +93,6 @@ def run(config, command, mode, ports, mappings, task, host=None, verbose=False):
     # Construct the additional parameters from the components
     for component in config.components:
         addParams = component.addDockerRunParams()
-        if (addParams is not None):
-            runCMD = runCMD.set_params(addParams)
 
     # Assuming the image was built without errors, run the container with the given command
     if config.primaryExe == "ENTRYPOINT":
