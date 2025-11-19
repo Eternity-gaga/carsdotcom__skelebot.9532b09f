@@ -48,10 +48,6 @@ def saveVersion(version):
 
 def readYaml(env=None):
     """Load the skelebot.yaml, with environment overrride if present, into the Config object"""
-
-    yamlData = None
-    cwd = os.getcwd()
-    cfgFile = FILE_PATH.format(path=cwd)
     if os.path.isfile(cfgFile):
         with open(cfgFile, "r", encoding="utf-8") as stream:
             yamlData = yaml.load(stream, Loader=yaml.FullLoader)
