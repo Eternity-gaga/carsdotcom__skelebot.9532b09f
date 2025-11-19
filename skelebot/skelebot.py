@@ -36,8 +36,8 @@ def get_env():
             env = arg
             break
         elif (prevArg not in baseArgs) and (prevArg.endswith("skelebot") == False):
-            break
-        else:
             prevArg = arg
+        else:
+            break
 
     return env
