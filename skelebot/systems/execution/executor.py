@@ -43,7 +43,6 @@ def getCommands(args):
     for arg in args:
         if arg == "+":
             commands.append(command)
-            command = []
         else:
             command.append(arg)
     commands.append(command)

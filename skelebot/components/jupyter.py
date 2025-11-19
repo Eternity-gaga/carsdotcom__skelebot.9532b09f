@@ -14,27 +14,24 @@ class Jupyter(Component):
     Provides the ability to spin up Jupyter notebooks inside a Docker container with the exact
     configuration as the rest of the project and it's jobs
     """
-
     activation = Activation.PROJECT
-    commands = ["jupyter"]
-
-    schema = Schema({
-        Optional('port'): And(int, error='Jupyter \'port\' must be an Integer'),
-        Optional('folder'): And(str, error='Jupyter \'folder\' must be a String'),
-        Optional('mappings'): And(list, error='Jupyter \'mappings\' must be a List'),
-        Optional('lab'): And(bool, error='Jupyter \'lab\' must be a Boolean'),
-    }, ignore_extra_keys=True)
-
+    commands = ['jupyter']
+    schema = Schema({Optional('port'): And(int, error=
+        "Jupyter 'port' must be an Integer"), Optional('folder'): And(str,
+        error="Jupyter 'folder' must be a String"), Optional('mappings'):
+        And(list, error="Jupyter 'mappings' must be a List"), Optional(
+        'lab'): And(bool, error="Jupyter 'lab' must be a Boolean")},
+        ignore_extra_keys=True)
     port = None
     folder = None
     mappings = None
     lab = None
 
-    def __init__(self, port=8888, folder=".", mappings=None, lab=False):
+    def __init__(self, port=8888, folder='.', mappings=None, lab=False):
         """Initialize the class with simple default values for port and folder"""
         self.port = port
         self.folder = folder
-        self.mappings = ["."] if mappings is None else mappings
+        self.mappings = mappings if mappings is not None else []
         self.lab = lab
 
     def addParsers(self, subparsers):
@@ -43,10 +40,14 @@ class Jupyter(Component):
 
         Adds a parser for the jupter command the starts up the notebooks in Docker
         """
-
-        helpMessage = HELP_TEMPLATE.format(port=self.port, folder=self.folder)
-        subparsers.add_parser("jupyter", help=helpMessage)
-        return subparsers
+        help_text = HELP_TEMPLATE.format(port=self.port, folder=self.folder)
+        parser = subparsers.add_parser('jupyter', help=help_text)
+        parser.add_argument('--port', type=int, default=self.port,
+                          help='Port to run Jupyter on')
+        parser.add_argument('--folder', type=str, default=self.folder,
+                          help='Folder to mount as notebook directory')
+        parser.add_argument('--lab', action='store_true', default=self.lab,
+                          help='Use Jupyter Lab instead of Notebook')
 
     def execute(self, config, args, host=None):
         """
@@ -56,22 +57,25 @@ class Jupyter(Component):
         mapped container on the configured port with the configured folder based on the same image
         that the rest of the project utilizes
         """
-
-        docker.build(config, host=host, verbose=args.verbose_global)
-
-        job = "lab" if self.lab else "notebook"
-        command = COMMAND_TEMPLATE.format(job=job, folder=self.folder)
-        ports = ["{port}:8888".format(port=self.port)]
-        # Only map current dir if not running on remote host
-        if host is None:
-            mappings = ["."] + self.mappings if "." not in self.mappings else self.mappings
-        else:
-            mappings = self.mappings
-
-        print("Notebook Starting on localhost:{port}".format(port=self.port))
-        print("Copy the token below to authenticate with Jupyter")
-
-        return docker.run(
-            config, command, "it", ports, mappings, "jupyter", host=host,
-            verbose=args.verbose_global
+        job_type = 'lab' if args.lab else 'notebook'
+        command = COMMAND_TEMPLATE.format(job=job_type, folder=args.folder)
+        
+        # Set up port mapping
+        ports = {f'{args.port}/tcp': args.port}
+        
+        # Set up volume mappings
+        volumes = {args.folder: {'bind': args.folder, 'mode': 'rw'}}
+        for mapping in self.mappings:
+            src, dest = mapping.split(':')
+            volumes[src] = {'bind': dest, 'mode': 'rw'}
+        
+        # Run the container
+        docker.run(
+            config.image,
+            command,
+            ports=ports,
+            volumes=volumes,
+            host=host,
+            detach=True,
+            remove=True
         )
