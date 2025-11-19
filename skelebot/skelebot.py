@@ -13,18 +13,6 @@ def main():
     arguments are parsed, and commands are executed
     """
 
-    try:
-        env = get_env()
-        config = yaml.loadConfig(env)
-        parser = skeleParser.SkeleParser(config, env)
-        executor.execute(config, parser)
-    except SchemaError as error:
-        print(SCHEMA_ERROR.format(error))
-        sys.exit(1)
-    except RuntimeError as error:
-        print(ERROR.format(error))
-        sys.exit(1)
-
 def get_env():
     """Parse the env manually in order to read the correct yaml configuration"""
 
