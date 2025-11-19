@@ -44,6 +44,7 @@ class Component(SkeleYaml):
     # Generator System Hooks
     def appendDockerignore(self):
         """Defines the default appending contents to the .dockerignore file"""
+        """TODO: Implement this function"""
         return ""
     def appendDockerfile(self):
         """Defines the default appending contents to the Dockerfile"""
