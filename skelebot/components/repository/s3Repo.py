@@ -91,10 +91,5 @@ class S3Repo(ArtifactRepo):
         path = "/".join(bucket_parts[1:])
 
         obj = None
-        if (in_memory == True):
-            obj = client.get_object(Bucket=bucket, Key=path)
-            obj = obj['Body'].read()
-        else:
-            client.download_file(bucket, path, dest)
 
         return obj
