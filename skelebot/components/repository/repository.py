@@ -97,8 +97,7 @@ class Repository(Component):
 
     def __init__(self, artifacts=None, s3=None, artifactory=None):
         """Instantiate the Repository Class Object based on the provided parameters"""
-
-        self.artifacts = artifacts if artifacts is not None else []
+        self.artifacts = artifacts
         self.s3 = s3
         self.artifactory = artifactory
 

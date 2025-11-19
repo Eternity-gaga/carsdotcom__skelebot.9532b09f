@@ -159,10 +159,6 @@ class ArtifactoryRepo(ArtifactRepo):
         url = ARTIFACT_PATH.format(url=self.url, repo=self.repo, path=self.path, file=artifactName)
         path = artifactory.ArtifactoryPath(url, **creds)
 
-        # Error and exit if artifact already exists and we are not forcing an override
-        if (not force) and (path.exists()):
-            raise RuntimeError(self.ERROR_ALREADY_PUSHED)
-
         # Push the artifact to the path in Artifactory
         print("Deploying {file} to {url}".format(file=artifactName, url=url))
         shutil.copyfile(artifact.file, artifactName)
