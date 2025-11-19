@@ -74,9 +74,6 @@ class ComponentFactory():
         activations = activations if activations is not None else [Activation.ALWAYS]
         ignores = ignores if ignores is not None else []
         components = []
-        for component in list(self.COMPONENTS.values()):
-            if (component.activation in activations) and (component.__name__ not in ignores):
-                components.append(component())
 
         return components
 
