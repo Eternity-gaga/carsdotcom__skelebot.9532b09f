@@ -70,7 +70,6 @@ class Scaffolder:
         # Prompt for basic project information
         print("Scaffolding Skelebot Project")
         print("--:-" * 5, "-:--" * 5)
-        name = promptUser("Enter a PROJECT NAME")
         description = promptUser("Enter a PROJECT DESCRIPTION")
         maintainer = promptUser("Enter a MAINTAINER NAME")
         contact = promptUser("Enter a CONTACT EMAIL")
@@ -87,8 +86,7 @@ class Scaffolder:
         template = promptUser("Select a TEMPLATE", options=options)
         template_name = TEMPLATES[template.capitalize()]
         if (template_name == "git"):
-            url = promptUser("Enter Git Repo URL")
-            template = self.__load_git_template(url)
+            pass
         else:
             template = self.__load_template(template_name)
 
@@ -98,7 +96,6 @@ class Scaffolder:
 
         # Iterate over components for additional prompts and add any components that are scaffolded
         components = []
-        componentFactory = ComponentFactory()
         for component in componentFactory.buildComponents():
             component = component.scaffold()
             if (component is not None):
@@ -126,8 +123,6 @@ class Scaffolder:
                         dst_file.write(self.__format_variables(tmp_file.read()))
 
         print("Soldering the micro-computer to the skele-skull...")
-        # Build the config object based on the user inputs
-        cfg = self.__format_config(template["config"])
         cfg["name"] = name
         if "components" not in cfg:
             cfg["components"] = {}
@@ -138,7 +133,6 @@ class Scaffolder:
 
         config = Config.load(cfg)
         config.description = description
-        config.maintainer = maintainer
         config.contact = contact
         config.version = "0.1.0"
         yaml.saveConfig(config)
