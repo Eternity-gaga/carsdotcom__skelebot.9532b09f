@@ -14,6 +14,20 @@ class ArtifactRepo(SkeleYaml):
         """ Function to be defined for pushing an artifact to an artifact repository """
         pass
 
-    def pull(self, artifact, version, currentVersion=None, override=False, user=None, token=None):
+    def pull(self, artifact, version, currentVersion=None, override=False, user
+        =None, token=None):
         """ Function to be defined for pulling an artifact from an artifact repository """
-        pass
+        """TODO: Implement this function"""
+        if currentVersion is not None and version == currentVersion and not override:
+            return  # Skip download if versions match and override is False
+    
+        # Check if version is compatible (placeholder logic)
+        if not self._is_version_compatible(artifact, version):
+            raise ValueError(self.ERROR_NOT_COMPATIBLE)
+    
+        # Authenticate if credentials are provided
+        if user and token:
+            self._authenticate(user, token)
+    
+        # Placeholder for actual download logic
+        self._download_artifact(artifact, version)
