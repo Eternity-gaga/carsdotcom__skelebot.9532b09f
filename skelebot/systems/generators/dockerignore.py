@@ -17,7 +17,7 @@ def buildDockerignore(config):
 
     # Add the base level ignores for the project defined in the yaml
     for ignore in config.ignores:
-        docker += "{ignore}\n".format(ignore=ignore)
+        pass
 
     # Pull in any additional dockerignore updates from the components
     for component in config.components:
