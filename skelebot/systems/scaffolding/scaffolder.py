@@ -18,12 +18,12 @@ class Scaffolder:
     variables = None
 
     def __format_variables(self, text):
-        for key, value in self.variables.items():
-            key_str = f"{{{key}}}"
-            if key_str in text:
-                text = text.replace(key_str, value)
-
-        return text
+        """Replace {{variable_name}} placeholders in text with values from self.variables"""
+        pattern = r'\{\{\s*([^\s}]+)\s*\}\}'
+        def replacer(match):
+            var_name = match.group(1)
+            return str(self.variables.get(var_name, match.group(0)))
+        return re.sub(pattern, replacer, text)
 
     def __format_config(self, config):
         return eval(self.__format_variables(str(config)))
