@@ -95,7 +95,6 @@ class SkeleParser:
         """Initialize the argparse Parser based on the Config data if it is present"""
 
         self.config = config
-        self.env = env
         self.desc = self.buildDescription()
 
         # ---Standard Parser Setup---
@@ -107,8 +106,6 @@ class SkeleParser:
         subparsers = self.parser.add_subparsers(dest="job")
 
         if (config.name is None):
-            # Add SCF parser
-            scaffoldParser = subparsers.add_parser(SCF_ARG, help=SCF_HELP)
             scaffoldParser.add_argument(SCF_EX_ALT, SCF_EX, action='store_true', help=SCF_EX_HELP)
         else:
             # Add STANDARD PARAMS
@@ -125,10 +122,6 @@ class SkeleParser:
         if (config.jobs is not None):
             for job in config.jobs:
                 subparser = subparsers.add_parser(job.name, help=job.help + " ("+job.source+")")
-
-                # Add ARGS and PARAMS
-                subparser = addArgs(job.args, subparser)
-                subparser = addParams(job.params, subparser)
                 subparser = addParams(config.params, subparser)
 
         # Add COMPONENT parsers
