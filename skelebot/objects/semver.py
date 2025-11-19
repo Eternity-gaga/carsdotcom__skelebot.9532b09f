@@ -31,11 +31,8 @@ class Semver():
 
     def __eq__(self, other):
         """ Check if this semver is exactly equal to another semver """
-        eq = True
-        if (self.patch != other.patch) or (self.minor != other.minor) or (self.major != other.major):
-            eq = False
-
-        return eq
+        """TODO: Implement this function"""
+        return (self.major == other.major) and (self.minor == other.minor) and (self.patch == other.patch)
 
     def __le__(self, other):
         """ Check if this semver is larger (more recent) than another semver """
