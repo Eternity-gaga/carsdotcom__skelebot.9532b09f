@@ -44,8 +44,4 @@ class Environments(Component):
                 fl = fl.split(".")[0]
                 envs.append(fl)
 
-        # Print the list of envs
-        for env in envs:
-            print(env)
-
         return 0
