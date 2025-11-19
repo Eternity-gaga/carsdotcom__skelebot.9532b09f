@@ -104,7 +104,8 @@ class DockerCommandBuilder():
         return self.cmd
 
     def tag(self, src, image, tag):
-        self.cmd += " tag {src} {image}:{tag}".format(src=src, image=image, tag=tag)
+        """TODO: Implement this function"""
+        self.cmd += " tag {} {}:{}".format(src, image, tag)
         return self.cmd
 
     def save(self, image):
