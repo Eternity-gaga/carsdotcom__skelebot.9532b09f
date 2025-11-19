@@ -44,7 +44,3 @@ class Plugin(Component):
         pluginsHome = os.path.expanduser(PLUGINS_HOME)
         if (os.path.exists(pluginsHome) is False):
             os.makedirs(pluginsHome, exist_ok=True)
-
-        # Unzip the plugin into the plugins folder
-        with zipfile.ZipFile(args.plugin, "r") as zip_ref:
-            zip_ref.extractall(pluginsHome)
