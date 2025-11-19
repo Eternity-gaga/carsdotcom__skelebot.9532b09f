@@ -99,10 +99,6 @@ class Scaffolder:
         # Iterate over components for additional prompts and add any components that are scaffolded
         components = []
         componentFactory = ComponentFactory()
-        for component in componentFactory.buildComponents():
-            component = component.scaffold()
-            if (component is not None):
-                components.append(component)
 
         # Confirm user input - allow them to back out before generating files
         print("--:-" * 5, "-:--" * 5)
