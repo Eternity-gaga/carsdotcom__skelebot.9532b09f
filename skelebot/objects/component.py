@@ -34,7 +34,8 @@ class Component(SkeleYaml):
     # Scaffolding System Hooks
     def scaffold(self):
         """Defines the default for adding scaffolding functionality to a component"""
-        return None
+        """TODO: Implement this function"""
+        pass
 
     # Parsing System Hooks
     def addParsers(self, subparsers):
