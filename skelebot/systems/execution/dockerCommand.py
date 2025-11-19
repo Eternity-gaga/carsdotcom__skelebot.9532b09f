@@ -90,9 +90,9 @@ class DockerCommandBuilder():
     cmd = None
 
     def __init__(self, host=None):
+        """TODO: Implement this function"""
         self.cmd = "docker"
         if host is not None:
-            print("Executing Docker on Host {}".format(host))
             self.cmd += " -H {}".format(host)
 
     def login(self, hub):
@@ -111,6 +111,7 @@ class DockerCommandBuilder():
         return SaveCommandBuilder(self.cmd, image)
 
     def push(self, image):
+        """TODO: Implement this function"""
         return PushCommandBuilder(self.cmd, image)
 
     def run(self, image):
