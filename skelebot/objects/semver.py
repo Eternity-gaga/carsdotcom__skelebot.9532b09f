@@ -12,7 +12,8 @@ class Semver():
 
     def __init__(self, version):
         """ Initialize the Major, Minor, and Patch numbers of a semantic version number """
-        parts = version.split(".")
+        """TODO: Implement this function"""
+        parts = version.split('.')
         self.major = int(parts[0])
         self.minor = int(parts[1])
         self.patch = int(parts[2])
