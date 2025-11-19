@@ -48,23 +48,19 @@ def saveVersion(version):
 
 def readYaml(env=None):
     """Load the skelebot.yaml, with environment overrride if present, into the Config object"""
-
-    yamlData = None
-    cwd = os.getcwd()
-    cfgFile = FILE_PATH.format(path=cwd)
-    if os.path.isfile(cfgFile):
-        with open(cfgFile, "r", encoding="utf-8") as stream:
-            yamlData = yaml.load(stream, Loader=yaml.FullLoader)
-            if (env is not None):
-                envFile = ENV_FILE_PATH.format(path=cwd, env=env)
-                if os.path.isfile(envFile):
-                    with open(envFile, "r", encoding="utf-8") as stream:
-                        overrideYaml = yaml.load(stream, Loader=yaml.FullLoader)
-                        yamlData = override(yamlData, overrideYaml)
-                else:
-                    raise RuntimeError("Environment Not Found")
-
-    return yamlData
+    """TODO: Implement this function"""
+    base_path = FILE_PATH.format(path=os.getcwd())
+    with open(base_path, "r", encoding="utf-8") as file:
+        base_config = yaml.safe_load(file)
+    
+    if env is not None:
+        env_path = ENV_FILE_PATH.format(path=os.getcwd(), env=env)
+        if os.path.isfile(env_path):
+            with open(env_path, "r", encoding="utf-8") as file:
+                env_config = yaml.safe_load(file)
+            base_config = override(base_config, env_config)
+    
+    return base_config
 
 def override(orig, over):
     """Override one dictionary with data from another dictionary"""
