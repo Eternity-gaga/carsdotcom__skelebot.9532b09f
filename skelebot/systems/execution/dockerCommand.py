@@ -32,59 +32,62 @@ class PushCommandBuilder():
     def build(self):
         return self.cmd
 
-class RunCommandBuilder():
+class RunCommandBuilder:
     cmd = None
     image = None
     entrypoint = False
     parameters = None
 
     def __init__(self, cmd, image):
-        self.image = image
         self.cmd = cmd + " run"
+        self.image = image
+        self.parameters = ""
 
     def set_name(self, name):
-        self.cmd += " --name {}".format(name)
+        self.parameters += " --name {}".format(name)
         return self
 
     def set_rm(self):
-        self.cmd += " --rm"
+        self.parameters += " --rm"
         return self
 
     def set_entrypoint(self, parameters):
-        self.parameters = parameters
         self.entrypoint = True
-        self.cmd += " --entrypoint"
+        self.parameters += " --entrypoint {}".format(parameters)
         return self
 
     def set_gpu(self):
-        self.cmd += " --gpus all --ipc=host"
+        self.parameters += " --gpus all"
         return self
 
     def set_mode(self, mode):
-        self.cmd += " -{}".format(mode)
+        self.parameters += " --{}".format(mode)
         return self
 
     def set_port(self, port):
-        self.cmd += " -p {}".format(port)
+        self.parameters += " -p {}".format(port)
         return self
 
     def set_volume(self, volume):
-        self.cmd += " -v {}".format(volume)
+        self.parameters += " -v {}".format(volume)
         return self
 
     def set_params(self, params):
-        self.cmd += " {}".format(params)
+        self.parameters += " {}".format(params)
         return self
 
     def build(self, command):
-        if (self.entrypoint):
-            job_command = EP_COMMAND.format(command=command, image=self.image, parameters=self.parameters)
-            self.cmd += job_command
+        if self.entrypoint:
+            return self.cmd + EX_COMMAND.format(
+                image=self.image,
+                command=command
+            )
         else:
-            job_command = EX_COMMAND.format(command=command, image=self.image)
-            self.cmd += job_command
-
-        return self.cmd
+            return self.cmd + EP_COMMAND.format(
+                command=command,
+                image=self.image,
+                parameters=self.parameters
+            )
 
 class DockerCommandBuilder():
     cmd = None
