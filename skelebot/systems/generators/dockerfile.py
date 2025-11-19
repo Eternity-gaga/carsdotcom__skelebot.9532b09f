@@ -85,7 +85,7 @@ def buildDockerfile(config):
         elif (dep.startswith("proj:")):
             docker_deps += parse_pyproj(depSplit[1])
         # if using PIP version specifiers, will be handled as a standard case
-        elif dep.count("=") == 1 and not re.search(r"[!<>~]", dep):
+        elif not re.search(r"[!<>~]", dep) and dep.count("=") == 1:
             verSplit = dep.split("=")
             docker_deps.append(f"{verSplit[0]}=={verSplit[1]}")
         else:
