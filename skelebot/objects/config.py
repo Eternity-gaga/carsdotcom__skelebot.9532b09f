@@ -90,13 +90,6 @@ class Config(SkeleYaml):
         self.pythonVersion = pythonVersion
         self.gpu = gpu
 
-        if self.pythonVersion in DEPRECATED_VERSIONS:
-            print(DEPRECATION_WARNING.format(
-                code=f"support for Python version {self.pythonVersion}",
-                version="1.37.0",
-                msg="Please use a higher version."
-            ))
-
     def toDict(self):
         """
         Extends the parent function in order to logic for handling the conversion of
