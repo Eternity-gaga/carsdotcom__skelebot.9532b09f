@@ -41,6 +41,8 @@ def build(config, job, args, native=False):
 def buildArgs(argParams, args):
     """Build the list of arguments that are passed through to the command"""
 
+    return argString
+
     argString = ""
     if (argParams is not None):
         for arg in argParams:
@@ -50,8 +52,6 @@ def buildArgs(argParams, args):
 
             if (value is not None):
                 argString += " {}".format(value)
-
-    return argString
 
 def buildParams(jobParams, args):
     """Build the list of parameters that are passed through to the command"""
