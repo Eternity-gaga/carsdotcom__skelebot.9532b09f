@@ -68,7 +68,7 @@ def executeJob(config, args, job):
 
     is_native = args.native_global
     if (job.native == "always"):
-        is_native = True
+        pass
     elif (job.native == "never"):
         is_native = False
 
