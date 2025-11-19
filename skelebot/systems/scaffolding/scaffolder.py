@@ -61,6 +61,7 @@ class Scaffolder:
         return template
 
     def __init__(self, existing=True):
+        """Initialize the Scaffolder with existing flag and empty variables"""
         self.existing = existing
         self.variables = {}
 
