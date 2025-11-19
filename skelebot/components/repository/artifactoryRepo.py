@@ -33,6 +33,15 @@ class Auth(SkeleYaml):
     awsProfile = None
     awsRegion = None
 
+    def getToken(self):
+        """ Prompt for an Artifactory password/token/apikey """
+        cred = "password" if self.authType == "user_pass" else self.authType
+        return getpass(f"Please provide a valid Artifactory {cred}: ")
+
+    def getUsername(self):
+        """ Prompt for an Artifactory username """
+        return input("Please provide a valid Artifactory user: ")
+
     def __init__(self, authType="user_pass", aws=False, awsSecret="Artifactory", awsProfile=None,
                  awsRegion="us-east-1"):
         """Instantiate the Auth Class Object based on the provided parameters"""
@@ -41,21 +50,6 @@ class Auth(SkeleYaml):
         self.awsSecret = awsSecret
         self.awsProfile = awsProfile
         self.awsRegion = awsRegion
-
-    def loadAwsCredentials(self):
-        """Load authentication credentials from AWS Secrets Manager."""
-        session = boto3.Session(profile_name=self.awsProfile)
-        client = session.client(service_name="secretsmanager", region_name=self.awsRegion)
-        return json.loads(client.get_secret_value(SecretId=self.awsSecret)["SecretString"])
-
-    def getUsername(self):
-        """ Prompt for an Artifactory username """
-        return input("Please provide a valid Artifactory user: ")
-
-    def getToken(self):
-        """ Prompt for an Artifactory password/token/apikey """
-        cred = "password" if self.authType == "user_pass" else self.authType
-        return getpass(f"Please provide a valid Artifactory {cred}: ")
 
     def getCredentials(self, user=None, token=None):
         """Get authentication credentials either from user input or AWS."""
@@ -79,6 +73,12 @@ class Auth(SkeleYaml):
             creds = {"apikey": token}
 
         return creds
+
+    def loadAwsCredentials(self):
+        """Load authentication credentials from AWS Secrets Manager."""
+        session = boto3.Session(profile_name=self.awsProfile)
+        client = session.client(service_name="secretsmanager", region_name=self.awsRegion)
+        return json.loads(client.get_secret_value(SecretId=self.awsSecret)["SecretString"])
 
 
 class ArtifactoryRepo(ArtifactRepo):
