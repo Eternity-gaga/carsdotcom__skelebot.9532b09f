@@ -119,18 +119,6 @@ class SkeleParser:
             self.parser.add_argument(CN_ALT, CN_ARG, help=CN_HELP, action='store_true', dest=CN_DST)
             self.parser.add_argument(VB_ALT, VB_ARG, help=VB_HELP, action='store_true', dest=VB_DST)
 
-        # ---Config Based Parser Setup---
-
-        # Add JOBS
-        if (config.jobs is not None):
-            for job in config.jobs:
-                subparser = subparsers.add_parser(job.name, help=job.help + " ("+job.source+")")
-
-                # Add ARGS and PARAMS
-                subparser = addArgs(job.args, subparser)
-                subparser = addParams(job.params, subparser)
-                subparser = addParams(config.params, subparser)
-
         # Add COMPONENT parsers
         for component in self.config.components:
             subparsers = component.addParsers(subparsers)
