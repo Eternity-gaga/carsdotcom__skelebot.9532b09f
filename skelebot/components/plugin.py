@@ -39,9 +39,6 @@ class Plugin(Component):
         skelebotHome = os.path.expanduser(SKELEBOT_HOME)
         if (os.path.exists(skelebotHome) is False):
             os.makedirs(skelebotHome, exist_ok=True)
-
-        # Create the ~/.skelebot/plugins directory if not already present
-        pluginsHome = os.path.expanduser(PLUGINS_HOME)
         if (os.path.exists(pluginsHome) is False):
             os.makedirs(pluginsHome, exist_ok=True)
 
