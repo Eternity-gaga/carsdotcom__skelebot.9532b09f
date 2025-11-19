@@ -56,22 +56,17 @@ class Jupyter(Component):
         mapped container on the configured port with the configured folder based on the same image
         that the rest of the project utilizes
         """
-
-        docker.build(config, host=host, verbose=args.verbose_global)
-
         job = "lab" if self.lab else "notebook"
         command = COMMAND_TEMPLATE.format(job=job, folder=self.folder)
-        ports = ["{port}:8888".format(port=self.port)]
-        # Only map current dir if not running on remote host
-        if host is None:
-            mappings = ["."] + self.mappings if "." not in self.mappings else self.mappings
-        else:
-            mappings = self.mappings
-
-        print("Notebook Starting on localhost:{port}".format(port=self.port))
-        print("Copy the token below to authenticate with Jupyter")
-
-        return docker.run(
-            config, command, "it", ports, mappings, "jupyter", host=host,
-            verbose=args.verbose_global
+    
+        volumes = []
+        for mapping in self.mappings:
+            volumes.append(f"{mapping}:{mapping}")
+    
+        docker.run(
+            image=config.image,
+            command=command,
+            ports={f"{self.port}/tcp": self.port},
+            volumes=volumes,
+            host=host
         )
