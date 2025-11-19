@@ -34,8 +34,6 @@ class Prime(Component):
         When the prime command is provided the Dockerfile, dockerignore file, and docker image are
         built so as to be ready for deployment
         """
-
-        status = docker.build(config, host=host, verbose=args.verbose_global)
         if (status == 0) & (args.output is not None):
             status = docker.save(config, args.output, host=host, verbose=args.verbose_global)
 
