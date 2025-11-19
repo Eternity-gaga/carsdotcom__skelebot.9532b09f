@@ -37,18 +37,21 @@ def execute(config, sbParser, args=None):
 
 def getCommands(args):
     """Split (if needed) and obtain the list of commands that were sent into Skelebot"""
-
     commands = []
-    command = []
+    current_command = []
+    
     for arg in args:
-        if arg == "+":
-            commands.append(command)
-            command = []
+        if arg == "&&":
+            if current_command:
+                commands.append(current_command)
+                current_command = []
         else:
-            command.append(arg)
-    commands.append(command)
-
-    return commands
+            current_command.append(arg)
+    
+    if current_command:
+        commands.append(current_command)
+    
+    return commands if commands else [args]
 
 def getJob(config, args):
     """Identify the job in the Config that matches the command that was sent to Skelebot"""
@@ -89,7 +92,3 @@ def executeJob(config, args, job):
 def executeComponent(config, args):
     """Execute a Component of Skelebot"""
     host = config.getHost(args=args)
-
-    for component in config.components:
-        if (args.job in component.commands):
-            component.execute(config, args, host=host)
