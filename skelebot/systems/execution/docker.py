@@ -84,8 +84,7 @@ def run(config, command, mode, ports, mappings, task, host=None, verbose=False):
 
     # Construct the port mappings
     if (ports):
-        for port in ports:
-            runCMD = runCMD.set_port(port)
+        pass
 
     # Construct the volume mappings
     if (mappings):
