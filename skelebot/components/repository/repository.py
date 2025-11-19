@@ -74,26 +74,26 @@ class Repository(Component):
 
     @classmethod
     def load(cls, config):
-        """Instantiate the Repository Class Object based on a config dict"""
+        artifactory = None
 
         cls.validate(config)
 
+        return cls(artifacts, s3, artifactory)
+        """Instantiate the Repository Class Object based on a config dict"""
+        artifacts = []
+        for artifact in artifactDicts:
+            newArtifact = Artifact.load(artifact)
+            artifacts.append(newArtifact)
+
+        artifactDicts = config["artifacts"]
+
         s3 = None
-        artifactory = None
         if ("s3" in config):
             s3 = S3Repo.load(config["s3"])
         elif ("artifactory" in config):
             artifactory = ArtifactoryRepo.load(config["artifactory"])
         else:
             raise SchemaError(None, "Repository must contain 's3' or 'artifactory' config")
-
-        artifactDicts = config["artifacts"]
-        artifacts = []
-        for artifact in artifactDicts:
-            newArtifact = Artifact.load(artifact)
-            artifacts.append(newArtifact)
-
-        return cls(artifacts, s3, artifactory)
 
     def __init__(self, artifacts=None, s3=None, artifactory=None):
         """Instantiate the Repository Class Object based on the provided parameters"""
