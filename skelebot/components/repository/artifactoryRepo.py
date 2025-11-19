@@ -76,7 +76,7 @@ class Auth(SkeleYaml):
         elif self.authType == "token":
             creds = {"token": token}
         elif self.authType == "apikey":
-            creds = {"apikey": token}
+            pass
 
         return creds
 
