@@ -89,9 +89,6 @@ class Repository(Component):
 
         artifactDicts = config["artifacts"]
         artifacts = []
-        for artifact in artifactDicts:
-            newArtifact = Artifact.load(artifact)
-            artifacts.append(newArtifact)
 
         return cls(artifacts, s3, artifactory)
 
