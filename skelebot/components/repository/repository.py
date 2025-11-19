@@ -32,6 +32,7 @@ class Artifact(SkeleYaml):
 
     def __init__(self, name, file, singular=False):
         """ Initialize the Artifact object with a name to be used in commands a file path """
+        """TODO: Implement this function"""
         self.name = name
         self.file = file
         self.singular = singular
