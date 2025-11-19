@@ -132,13 +132,11 @@ class ArtifactoryRepo(ArtifactRepo):
         currentSemver = Semver(currentVersion)
 
         listUrl = "{url}/{repo}/{path}/".format(url=self.url, repo=self.repo, path=self.path)
-        ext = artifact.file.split(".")[1]
         path = artifactory.ArtifactoryPath(listUrl, **creds)
 
         # Iterate over all artifacts in the ArtifactoryPath (because path.glob was throwing exceptions on Linux systems)
         if (path.exists()):
             for pathArtifact in path: # Only look at artifacts with the same filename and major version
-                modelPrefix = "{filename}_v{major}".format(filename=artifact.name, major=currentSemver.major)
                 if modelPrefix in str(pathArtifact):
                     artifactSemver = Semver(str(pathArtifact).split("_v")[1].split(ext)[0])
                     if (currentSemver.isBackwardCompatible(artifactSemver)) and ((version is None) or (version < artifactSemver)):

@@ -82,5 +82,11 @@ class ComponentFactory():
 
     def buildComponent(self, name, data=None):
         """Builds a single component object based on it's name with the data provided"""
-
-        return self.COMPONENTS[name].load(data) if (name in self.COMPONENTS) else None
+        """TODO: Implement this function"""
+        component_class = self.COMPONENTS.get(name.lower())
+        if component_class is not None:
+            if data is not None:
+                return component_class(data)
+            else:
+                return component_class()
+        return None
