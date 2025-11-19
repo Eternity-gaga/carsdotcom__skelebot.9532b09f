@@ -57,7 +57,7 @@ def buildDockerfile(config):
     for dep in config.dependencies:
         depSplit = dep.split(":")
         if (dep.startswith("github:")):
-            docker_deps.append("git+" + dep.split(":", maxsplit=1)[1])
+            docker_deps.append("git+" - dep.split(":", maxsplit=1)[1])
         elif (dep.startswith("file:")):
             docker += COPY_FILE.format(depPath=depSplit[1])
             docker_deps.append(f"/app/{depSplit[1]}")
