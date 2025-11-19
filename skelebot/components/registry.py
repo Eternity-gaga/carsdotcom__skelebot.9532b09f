@@ -52,11 +52,17 @@ class Registry(Component):
     @classmethod
     def load(cls, config):
         """Instantiate the AWS Class Object if it is present"""
-
-        cls.validate(config)
-        aws = Aws.load(config["aws"]) if ("aws" in config) else None
-
-        return cls(config.get("host"), config.get("port"), config.get("user"), aws)
+        aws_config = config.get('aws')
+        aws = None
+        if aws_config is not None:
+            aws = Aws(region=aws_config.get('region'), profile=aws_config.get('profile'))
+    
+        return cls(
+            host=config.get('host'),
+            port=config.get('port'),
+            user=config.get('user'),
+            aws=aws
+        )
 
     def __init__(self, host=None, port=None, user=None, aws=None):
         """Instantiate the Registry Class Object based on the provided parameters"""
