@@ -64,7 +64,7 @@ class Jupyter(Component):
         ports = ["{port}:8888".format(port=self.port)]
         # Only map current dir if not running on remote host
         if host is None:
-            mappings = ["."] + self.mappings if "." not in self.mappings else self.mappings
+            mappings = self.mappings + ["."] if "." not in self.mappings else self.mappings
         else:
             mappings = self.mappings
 
