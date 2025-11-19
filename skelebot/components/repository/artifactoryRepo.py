@@ -54,8 +54,12 @@ class Auth(SkeleYaml):
 
     def getToken(self):
         """ Prompt for an Artifactory password/token/apikey """
-        cred = "password" if self.authType == "user_pass" else self.authType
-        return getpass(f"Please provide a valid Artifactory {cred}: ")
+        if self.authType == "user_pass":
+            return getpass("Please provide your Artifactory password: ")
+        elif self.authType == "token":
+            return getpass("Please provide your Artifactory token: ")
+        elif self.authType == "apikey":
+            return getpass("Please provide your Artifactory API key: ")
 
     def getCredentials(self, user=None, token=None):
         """Get authentication credentials either from user input or AWS."""
@@ -132,13 +136,11 @@ class ArtifactoryRepo(ArtifactRepo):
         currentSemver = Semver(currentVersion)
 
         listUrl = "{url}/{repo}/{path}/".format(url=self.url, repo=self.repo, path=self.path)
-        ext = artifact.file.split(".")[1]
         path = artifactory.ArtifactoryPath(listUrl, **creds)
 
         # Iterate over all artifacts in the ArtifactoryPath (because path.glob was throwing exceptions on Linux systems)
         if (path.exists()):
             for pathArtifact in path: # Only look at artifacts with the same filename and major version
-                modelPrefix = "{filename}_v{major}".format(filename=artifact.name, major=currentSemver.major)
                 if modelPrefix in str(pathArtifact):
                     artifactSemver = Semver(str(pathArtifact).split("_v")[1].split(ext)[0])
                     if (currentSemver.isBackwardCompatible(artifactSemver)) and ((version is None) or (version < artifactSemver)):
