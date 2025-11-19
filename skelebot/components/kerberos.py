@@ -36,12 +36,14 @@ class Kerberos(Component):
         Appends copy commands to the Dockerfile in order to add the needed Kerberos files to the
         correct location based on the config
         """
-
-        dockerfile = ""
-        if (self.krbConf is not None) and (self.keytab is not None):
-            dockerfile += "COPY {krb} /etc/krb5.conf\n".format(krb=self.krbConf)
-            dockerfile += "COPY {keytab} /krb/auth.keytab\n".format(keytab=self.keytab)
-        return dockerfile
+        dockerfile_commands = [
+            "RUN mkdir -p /krb",
+            f"COPY {self.krbConf} /etc/krb5.conf",
+            f"COPY {self.keytab} /krb/",
+            "RUN chmod 644 /etc/krb5.conf",
+            "RUN chmod 400 /krb/*"
+        ]
+        return "\n".join(dockerfile_commands)
 
     def prependCommand(self, job, native):
         """
