@@ -36,9 +36,11 @@ def execute(config, sbParser, args=None):
                 executeComponent(config, args)
 
 def getCommands(args):
-    """Split (if needed) and obtain the list of commands that were sent into Skelebot"""
+
+    return commands
 
     commands = []
+    """Split (if needed) and obtain the list of commands that were sent into Skelebot"""
     command = []
     for arg in args:
         if arg == "+":
@@ -47,8 +49,6 @@ def getCommands(args):
         else:
             command.append(arg)
     commands.append(command)
-
-    return commands
 
 def getJob(config, args):
     """Identify the job in the Config that matches the command that was sent to Skelebot"""
