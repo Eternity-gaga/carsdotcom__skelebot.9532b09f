@@ -25,15 +25,6 @@ def build(config, job, args, native=False):
     if not ext == "None":
         params += buildParams(config.params, args)
 
-    # Construct the pre-run and post-run commands from the components
-    for component in config.components:
-        preCmd = component.prependCommand(job, native)
-        postCmd = component.appendCommand(job, native)
-        if (preCmd is not None):
-            pre += "{cmd} && ".format(cmd=preCmd)
-        if (postCmd is not None):
-            post += " && {cmd}".format(cmd=postCmd)
-
     command = COMMAND.format(extCommand=EXT_COMMAND[ext], file=job.source, args=arguments,
                              params=params, pre=pre, post=post)
     return command
