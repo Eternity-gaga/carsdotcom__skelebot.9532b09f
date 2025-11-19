@@ -55,21 +55,23 @@ def loginAWS(host=None, region=None, profile=None, docker_host=None, verbose=Fal
 
 def build(config, host=None, verbose=False):
     """Build the Docker Image after building the Dockerfile and .dockerignore from Config"""
-
-    # Build Dockerfile, .dockerignore, and Docker Image
-    dockerfile.buildDockerfile(config)
-    dockerignore.buildDockerignore(config)
-
-    buildCMD = DockerCommandBuilder(host=host).build(config.getImageName())
-
-    try:
-        status = execute(buildCMD, err_msg="Docker Build Failed", verbose=verbose)
-    finally:
-        # Remove Files if ephemeral is set to True in Config
-        if (config.ephemeral):
-            os.remove("Dockerfile")
-            os.remove(".dockerignore")
-
+    """TODO: Implement this function"""
+    # Generate Dockerfile and .dockerignore
+    dockerfile.generate(config)
+    dockerignore.generate(config)
+    
+    # Build the docker build command
+    buildCMD = DockerCommandBuilder(host=host).build(".")
+    buildCMD = buildCMD.set_tag(config.getImageName())
+    
+    # Add build args if any exist in config
+    if hasattr(config, 'build_args') and config.build_args:
+        for arg in config.build_args:
+            buildCMD = buildCMD.set_build_arg(arg)
+    
+    # Execute the build command
+    status = execute(buildCMD.build(), err_msg="Docker Build Failed", verbose=verbose)
+    
     return status
 
 def run(config, command, mode, ports, mappings, task, host=None, verbose=False):
