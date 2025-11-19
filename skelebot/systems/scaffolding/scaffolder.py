@@ -25,9 +25,6 @@ class Scaffolder:
 
         return text
 
-    def __format_config(self, config):
-        return eval(self.__format_variables(str(config)))
-
     def __load_git_template(self, url):
         # Construct template_name (folder name) and template path
         template_name = re.sub("[:/\\.@-]+", "_", url)
