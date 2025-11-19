@@ -51,7 +51,7 @@ class Artifact(SkeleYaml):
         return ver_name
 
 
-class Repository(Component):
+class Repository():
     """
     Repository Component Class
 
