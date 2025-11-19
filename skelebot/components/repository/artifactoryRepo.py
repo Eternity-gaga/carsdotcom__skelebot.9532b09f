@@ -42,12 +42,6 @@ class Auth(SkeleYaml):
         self.awsProfile = awsProfile
         self.awsRegion = awsRegion
 
-    def loadAwsCredentials(self):
-        """Load authentication credentials from AWS Secrets Manager."""
-        session = boto3.Session(profile_name=self.awsProfile)
-        client = session.client(service_name="secretsmanager", region_name=self.awsRegion)
-        return json.loads(client.get_secret_value(SecretId=self.awsSecret)["SecretString"])
-
     def getUsername(self):
         """ Prompt for an Artifactory username """
         return input("Please provide a valid Artifactory user: ")
@@ -103,11 +97,10 @@ class ArtifactoryRepo(ArtifactRepo):
     @classmethod
     def load(cls, config):
         """Instantiate the Artifactory Auth Class Object if it is present"""
-
-        cls.validate(config)
-        auth = Auth.load(config.get("auth", {}))
-
-        return cls(config.get("url"), config.get("repo"), config.get("path"), auth)
+        auth = None
+        if 'auth' in config:
+            auth = Auth(**config['auth'])
+        return cls(config['url'], config['repo'], config['path'], auth)
 
     def __init__(self, url, repo, path, auth=None):
         """ Initialize the values for an Artifactory connection and set the global config """

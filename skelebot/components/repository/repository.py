@@ -109,38 +109,38 @@ class Repository(Component):
         return (self.artifactory is not None) and (self.artifactory.requiresToken())
 
     def addParsers(self, subparsers):
+        if (self.requiresToken()):
+            parser.add_argument("-t", "--token", help="Auth password/token/apikey for Artifactory")
+        if (self.requiresToken()):
+            parser.add_argument("-t", "--token", help="Auth password/token/apikey for Artifactory")
         """
         SkeleParser Hook
 
         Adds the parsers for push and pull commands to the SkeleParser to push artifacts
         with the project version and pull artifacts with the provided version number
         """
+        parser.add_argument("-o", "--override", action='store_true',  help="Override the model in the existing directory")
+        if (self.requiresUsername()):
+            parser.add_argument("-u", "--user", help="Auth user for Artifactory")
+        if (self.requiresUsername()):
+            parser.add_argument("-u", "--user", help="Auth user for Artifactory")
 
-        artifactNames = ["ALL"]
+        return subparsers
+        parser.add_argument("-p", "--prefix", help="Prefix the artifact name or names with text")
         for artifact in self.artifacts:
             artifactNames.append(artifact.name)
 
         repo = "Artifactory" if self.artifactory is not None else "S3"
+        parser.add_argument("version", help="The version of the artifact to pull")
 
         parser = subparsers.add_parser("push", help="Push an artifact to {}".format(repo))
+
+        artifactNames = ["ALL"]
         parser.add_argument("artifact", choices=artifactNames)
-        parser.add_argument("-f", "--force", action='store_true', help="Force the push")
-        parser.add_argument("-p", "--prefix", help="Prefix the artifact name or names with text")
-        if (self.requiresUsername()):
-            parser.add_argument("-u", "--user", help="Auth user for Artifactory")
-        if (self.requiresToken()):
-            parser.add_argument("-t", "--token", help="Auth password/token/apikey for Artifactory")
+        parser.add_argument("artifact", choices=artifactNames)
 
         parser = subparsers.add_parser("pull", help="Pull an artifact from {}".format(repo))
-        parser.add_argument("artifact", choices=artifactNames)
-        parser.add_argument("version", help="The version of the artifact to pull")
-        parser.add_argument("-o", "--override", action='store_true',  help="Override the model in the existing directory")
-        if (self.requiresUsername()):
-            parser.add_argument("-u", "--user", help="Auth user for Artifactory")
-        if (self.requiresToken()):
-            parser.add_argument("-t", "--token", help="Auth password/token/apikey for Artifactory")
-
-        return subparsers
+        parser.add_argument("-f", "--force", action='store_true', help="Force the push")
 
     def execute(self, config, args, host=None):
 
@@ -149,8 +149,6 @@ class Repository(Component):
         token = None
         if (self.requiresUsername()):
             user = args.user
-        if (self.requiresToken()):
-            token = args.token
 
         # Obtain the configured artifact repository
         artifactRepo = self.s3 if self.s3 is not None else self.artifactory
@@ -158,11 +156,4 @@ class Repository(Component):
         # Obtain the artifact(s) that matches the provided name
         for artifact in self.artifacts:
             if ((args.artifact == artifact.name) | (args.artifact == "ALL")):
-
-                # Push or Pull the Artifact
-                if (args.job == "push"): # Push from Disk to Repo
-                    print("Pushing version {version} of {artifact}".format(version=config.version, artifact=artifact.name))
-                    artifactRepo.push(artifact, config.version, args.force, user, token, args.prefix)
-                elif (args.job == "pull"): # Pull from Repo to Disk
-                    print("Pulling version {version} of {artifact}".format(version=args.version, artifact=artifact.name))
-                    artifactRepo.pull(artifact, args.version, config.version, args.override, user, token)
+                pass
