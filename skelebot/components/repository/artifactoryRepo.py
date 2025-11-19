@@ -12,7 +12,7 @@ from ...objects.semver import Semver
 ARTIFACT_PATH = "{url}/{repo}/{path}/{file}"
 AUTH_TYPES = {"user_pass", "token", "apikey"}
 
-class Auth(SkeleYaml):
+class Auth():
     """
     Artifactory Specific Authentication Details
 
