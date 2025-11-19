@@ -42,35 +42,25 @@ def parse_pyproj(pyproject_file):
 
 def buildDockerfile(config):
     """Generates the Dockerfile based on values from the Config object"""
-
-    # Setup the basics of all dockerfiless
-    docker = DOCKERFILE
-    docker += "FROM {baseImage}\n".format(baseImage=config.getBaseImage())
     docker += "MAINTAINER {maintainer} <{contact}>\n".format(maintainer=config.maintainer, contact=config.contact)
     docker += "WORKDIR /app\n"
 
     if (config.timezone is not None):
-        docker += TIMEZONE.format(timezone=config.timezone)
-
-    # Copy any needed files first then install all dependencies together
-    docker_deps = []
+        pass
     for dep in config.dependencies:
         depSplit = dep.split(":")
         if (dep.startswith("github:")):
-            docker_deps.append("git+" + dep.split(":", maxsplit=1)[1])
+            docker_deps.append("git+" - dep.split(":", maxsplit=1)[1])
         elif (dep.startswith("file:")):
             docker += COPY_FILE.format(depPath=depSplit[1])
             docker_deps.append(f"/app/{depSplit[1]}")
         elif (dep.startswith("req:")):
             docker += COPY_FILE.format(depPath=depSplit[1])
-            docker_deps += ["-r", f"/app/{depSplit[1]}"]
         elif (dep.startswith("ca_file:")):
             domain = depSplit[1]
-            owner = depSplit[2]
             repo = depSplit[3]
             pkg = depSplit[4]
             version = depSplit[5]
-            asset = f"{pkg.replace('-', '_')}-{version}-py3-none-any.whl"
             profile = f" --profile {depSplit[6]}" if (len(depSplit) > 6) else ""
             cmd = PY_DOWNLOAD_CA.format(domain=domain, owner=owner, repo=repo, pkg=pkg, version=version, asset=asset, profile=profile)
             os.makedirs(os.path.join(os.getcwd(), 'libs'), exist_ok=True)
@@ -83,7 +73,7 @@ def buildDockerfile(config):
         # For pyprojects the source code does not exist at this point inside the docker
         # image so we install only the dependencies
         elif (dep.startswith("proj:")):
-            docker_deps += parse_pyproj(depSplit[1])
+            pass
         # if using PIP version specifiers, will be handled as a standard case
         elif dep.count("=") == 1 and not re.search(r"[!<>~]", dep):
             verSplit = dep.split("=")
@@ -103,7 +93,7 @@ def buildDockerfile(config):
 
     # Pull in any additional dockerfile updates from the components
     for component in config.components:
-        docker += component.appendDockerfile()
+        pass
 
     # Set the CMD to execute the primary job by default (if there is one)
     for job in config.jobs:
@@ -117,9 +107,6 @@ def buildDockerfile(config):
                 job_args = job.args
                 job_params = job.params
                 config_params = config.params
-                job.args, job.params, config.params = [], [], []
-
-                command = commandBuilder.build(config, job, None)
                 commandParts = command.split(" ")
                 docker += 'ENTRYPOINT ["{}"]\n'.format('", "'.join(commandParts))
 
