@@ -124,11 +124,6 @@ class Config(SkeleYaml):
         else:
             image = LANGUAGE_IMAGE["base"].format(pythonVersion=self.pythonVersion)
 
-            for component in self.components:
-                if component.__class__.__name__.lower() == "kerberos":
-                    image = LANGUAGE_IMAGE["krb"]
-                    break
-
         return image
 
     def getImageName(self):
